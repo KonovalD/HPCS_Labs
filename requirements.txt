@@ -1,0 +1,9 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+uvloop==0.21.0
+httptools==0.6.4
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+loguru==0.7.3

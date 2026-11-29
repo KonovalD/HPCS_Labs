@@ -1,0 +1,16 @@
+.git
+.gitignore
+.idea
+.venv
+.claude
+.codegraph
+graphify-out
+.env
+docs
+db
+nginx
+logs
+**/__pycache__
+**/*.pyc
+Dockerfile
+docker-compose.yml
