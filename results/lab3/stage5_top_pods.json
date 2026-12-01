@@ -1,0 +1,9 @@
+{
+  "output": [
+    "NAME                                  CPU(cores)   MEMORY(bytes)   ",
+    "kube-state-metrics-86cdb7d5dd-5rmln   1m           11Mi            ",
+    "postgres-exporter-784cdb44f4-76pf7    3m           8Mi             ",
+    "prometheus-6b7c8fc5b-mp2cw            4m           38Mi            ",
+    "web-74787c6657-fhx95                  3m           61Mi"
+  ]
+}

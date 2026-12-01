@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 5s
+      # Must not exceed scrape_interval; the 10s default would make the config invalid.
+      scrape_timeout: 4s
+      evaluation_interval: 5s
+
+    scrape_configs:
+      # Every web pod is a separate target; pod and node names become labels.
+      - job_name: web
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [surgery-queue]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: web
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_container_port_name]
+            regex: http
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+
+      # cAdvisor built into kubelet: CPU usage, CFS periods/throttling, memory per container.
+      - job_name: kubelet-cadvisor
+        scheme: https
+        metrics_path: /metrics/cadvisor
+        kubernetes_sd_configs:
+          - role: node
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        tls_config:
+          # k3s kubelets serve self-signed certificates.
+          insecure_skip_verify: true
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_node_name]
+            target_label: node
+        metric_relabel_configs:
+          - source_labels: [__name__]
+            regex: container_cpu_usage_seconds_total|container_cpu_cfs_periods_total|container_cpu_cfs_throttled_periods_total|container_cpu_cfs_throttled_seconds_total|container_memory_working_set_bytes
+            action: keep
+
+      - job_name: kube-state-metrics
+        static_configs:
+          - targets: ["kube-state-metrics:8080"]
+
+      - job_name: postgres
+        static_configs:
+          - targets: ["postgres-exporter:9187"]

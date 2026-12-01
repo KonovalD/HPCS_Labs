@@ -48,4 +48,10 @@ kubectl apply -n "$NS" -R -f "$MANIFESTS_DIR"
 kubectl rollout status statefulset/db -n "$NS" --timeout=180s
 kubectl wait --for=condition=complete job/db-migrate -n "$NS" --timeout=180s
 
+# The tag stays the same across rebuilds, so running pods only pick up a re-imported image on restart.
+kubectl rollout restart deployment/web -n "$NS"
+for deployment in web prometheus kube-state-metrics postgres-exporter; do
+  kubectl rollout status "deployment/$deployment" -n "$NS" --timeout=180s
+done
+
 kubectl get nodes -o wide --show-labels

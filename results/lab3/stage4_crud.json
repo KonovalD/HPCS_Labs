@@ -1,0 +1,50 @@
+{
+  "pods": {
+    "web-74787c6657-228pt": "k3d-vos-lab3-agent-0",
+    "web-74787c6657-fhx95": "k3d-vos-lab3-agent-1"
+  },
+  "requests": [
+    {
+      "step": "create",
+      "method": "POST",
+      "path": "/surgery-queue",
+      "status": 201,
+      "x_pod": "web-74787c6657-228pt"
+    },
+    {
+      "step": "read",
+      "method": "GET",
+      "path": "/surgery-queue/4",
+      "status": 200,
+      "x_pod": "web-74787c6657-228pt"
+    },
+    {
+      "step": "replace",
+      "method": "PUT",
+      "path": "/surgery-queue/4",
+      "status": 200,
+      "x_pod": "web-74787c6657-fhx95"
+    },
+    {
+      "step": "read_after_replace",
+      "method": "GET",
+      "path": "/surgery-queue/4",
+      "status": 200,
+      "x_pod": "web-74787c6657-228pt"
+    },
+    {
+      "step": "delete",
+      "method": "DELETE",
+      "path": "/surgery-queue/4",
+      "status": 204,
+      "x_pod": "web-74787c6657-fhx95"
+    },
+    {
+      "step": "read_after_delete",
+      "method": "GET",
+      "path": "/surgery-queue/4",
+      "status": 404,
+      "x_pod": "web-74787c6657-228pt"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "replicas_in_manifest": false,
+  "service": {
+    "type": "NodePort",
+    "node_port": 30080
+  },
+  "configmap": {
+    "DB_POOL_SIZE": "5",
+    "POSTGRES_HOST": "db",
+    "POSTGRES_PORT": "5432"
+  },
+  "password_source": {
+    "secretKeyRef": {
+      "key": "POSTGRES_PASSWORD",
+      "name": "db-credentials"
+    }
+  },
+  "pod_name_source": {
+    "fieldRef": {
+      "apiVersion": "v1",
+      "fieldPath": "metadata.name"
+    }
+  },
+  "resources": {
+    "limits": {
+      "cpu": "500m",
+      "memory": "512Mi"
+    },
+    "requests": {
+      "cpu": "250m"
+    }
+  },
+  "readiness": {
+    "failureThreshold": 3,
+    "httpGet": {
+      "path": "/healthz",
+      "port": "http",
+      "scheme": "HTTP"
+    },
+    "periodSeconds": 5,
+    "successThreshold": 1,
+    "timeoutSeconds": 3
+  },
+  "liveness_path": "/livez",
+  "pre_stop": {
+    "sleep": {
+      "seconds": 5
+    }
+  },
+  "termination_grace_s": 15
+}

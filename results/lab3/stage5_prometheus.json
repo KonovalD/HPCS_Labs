@@ -1,0 +1,208 @@
+{
+  "waited_s": 6.3,
+  "web_pods": [
+    "web-74787c6657-fhx95",
+    "web-74787c6657-zc55f"
+  ],
+  "series": {
+    "web_requests_by_pod": [
+      {
+        "metric": {
+          "node": "k3d-vos-lab3-agent-1",
+          "pod": "web-74787c6657-fhx95"
+        },
+        "value": "98"
+      },
+      {
+        "metric": {
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-228pt"
+        },
+        "value": "8"
+      },
+      {
+        "metric": {
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-zc55f"
+        },
+        "value": "2"
+      }
+    ],
+    "cfs_periods_web": [
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/pod25cee5c6-f922-4de6-9537-b658a88730bf/837dc3fda5350a5c5ce2e1f0954ebd18e49010a29752ea555891077f2c11ccae",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-1",
+          "job": "kubelet-cadvisor",
+          "name": "837dc3fda5350a5c5ce2e1f0954ebd18e49010a29752ea555891077f2c11ccae",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-1",
+          "pod": "web-74787c6657-fhx95"
+        },
+        "value": "587"
+      },
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/pod15306772-d97c-4c33-827d-18e8dbefb95d/54b338fbfd2f4a95cd6dc01875401673629226aa9931a7c41ed8770e29585bca",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-0",
+          "job": "kubelet-cadvisor",
+          "name": "54b338fbfd2f4a95cd6dc01875401673629226aa9931a7c41ed8770e29585bca",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-vp5qx"
+        },
+        "value": "1"
+      },
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/pod1d95d8cb-2138-4515-baf0-beac61a1ad14/1e52a300cf704d4924bb3f968a1f0afd7c2cff13087203ce0f3a57e5f9277507",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-0",
+          "job": "kubelet-cadvisor",
+          "name": "1e52a300cf704d4924bb3f968a1f0afd7c2cff13087203ce0f3a57e5f9277507",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-7kzsq"
+        },
+        "value": "271"
+      },
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/poda399cc0b-7814-4613-b954-875e9c811f7f/88e894462c802bd198d1d2c15ae6cc92a074bed62aa3aacf1477f9763d1325aa",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-0",
+          "job": "kubelet-cadvisor",
+          "name": "88e894462c802bd198d1d2c15ae6cc92a074bed62aa3aacf1477f9763d1325aa",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-228pt"
+        },
+        "value": "0"
+      },
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/pod34f3b08c-dc5c-4fa2-95ea-d652e781ca9c/00c1c438fc944dc7d82f8ebd9f7954563935a1e3b3d63480db352dfb875a6441",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-0",
+          "job": "kubelet-cadvisor",
+          "name": "00c1c438fc944dc7d82f8ebd9f7954563935a1e3b3d63480db352dfb875a6441",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-zc55f"
+        },
+        "value": "0"
+      }
+    ],
+    "cfs_throttled_web": [
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_throttled_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/pod25cee5c6-f922-4de6-9537-b658a88730bf/837dc3fda5350a5c5ce2e1f0954ebd18e49010a29752ea555891077f2c11ccae",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-1",
+          "job": "kubelet-cadvisor",
+          "name": "837dc3fda5350a5c5ce2e1f0954ebd18e49010a29752ea555891077f2c11ccae",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-1",
+          "pod": "web-74787c6657-fhx95"
+        },
+        "value": "8"
+      },
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_throttled_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/pod15306772-d97c-4c33-827d-18e8dbefb95d/54b338fbfd2f4a95cd6dc01875401673629226aa9931a7c41ed8770e29585bca",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-0",
+          "job": "kubelet-cadvisor",
+          "name": "54b338fbfd2f4a95cd6dc01875401673629226aa9931a7c41ed8770e29585bca",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-vp5qx"
+        },
+        "value": "0"
+      },
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_throttled_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/pod1d95d8cb-2138-4515-baf0-beac61a1ad14/1e52a300cf704d4924bb3f968a1f0afd7c2cff13087203ce0f3a57e5f9277507",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-0",
+          "job": "kubelet-cadvisor",
+          "name": "1e52a300cf704d4924bb3f968a1f0afd7c2cff13087203ce0f3a57e5f9277507",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-7kzsq"
+        },
+        "value": "8"
+      },
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_throttled_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/poda399cc0b-7814-4613-b954-875e9c811f7f/88e894462c802bd198d1d2c15ae6cc92a074bed62aa3aacf1477f9763d1325aa",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-0",
+          "job": "kubelet-cadvisor",
+          "name": "88e894462c802bd198d1d2c15ae6cc92a074bed62aa3aacf1477f9763d1325aa",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-228pt"
+        },
+        "value": "0"
+      },
+      {
+        "metric": {
+          "__name__": "container_cpu_cfs_throttled_periods_total",
+          "container": "web",
+          "id": "/kubepods/burstable/pod34f3b08c-dc5c-4fa2-95ea-d652e781ca9c/00c1c438fc944dc7d82f8ebd9f7954563935a1e3b3d63480db352dfb875a6441",
+          "image": "docker.io/library/surgery-queue-web:lab3",
+          "instance": "k3d-vos-lab3-agent-0",
+          "job": "kubelet-cadvisor",
+          "name": "00c1c438fc944dc7d82f8ebd9f7954563935a1e3b3d63480db352dfb875a6441",
+          "namespace": "surgery-queue",
+          "node": "k3d-vos-lab3-agent-0",
+          "pod": "web-74787c6657-zc55f"
+        },
+        "value": "0"
+      }
+    ],
+    "replicas_ready": [
+      {
+        "metric": {
+          "__name__": "kube_deployment_status_replicas_ready",
+          "deployment": "web",
+          "instance": "kube-state-metrics:8080",
+          "job": "kube-state-metrics",
+          "namespace": "surgery-queue"
+        },
+        "value": "2"
+      }
+    ],
+    "pg_up": [
+      {
+        "metric": {
+          "__name__": "pg_up",
+          "instance": "postgres-exporter:9187",
+          "job": "postgres"
+        },
+        "value": "1"
+      }
+    ]
+  }
+}

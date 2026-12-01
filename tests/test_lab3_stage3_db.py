@@ -8,13 +8,12 @@ from typing import Any
 import pytest
 
 from tests.conftest import save_json
-from tests.lab3_utils import NAMESPACE, check_is_ready, get_kubectl_json, run_kubectl
+from tests.lab3_utils import INFRA_NODE, NAMESPACE, check_is_ready, get_kubectl_json, run_kubectl
 
 pytestmark = pytest.mark.lab3_stage3
 
 DB_POD = "db-0"
 DB_PVC = "pgdata-db-0"
-INFRA_NODE = "k3d-vos-lab3-server-0"
 EXPECTED_MAX_CONNECTIONS = "100"
 POD_RESTART_WAIT_SECONDS = 180
 
