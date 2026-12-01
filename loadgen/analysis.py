@@ -1,0 +1,105 @@
+"""Pure calculations for lab 2: histogram quantile with error bound, USL fit, generator-limit check, M4 threshold."""
+
+import math
+from typing import Any
+
+GENERATOR_LIMIT_SHARE = 0.9
+
+
+def get_histogram_quantile(q: float, cumulative: dict[float, float]) -> dict[str, Any]:
+    """Quantile by linear interpolation inside the bucket (spec formula).
+
+    `cumulative` maps the upper bound b(i) (seconds, math.inf for +Inf) to the cumulative count c(i).
+    Returns value (s), the bucket (b(i-1), b(i)], max_error = b(i) - b(i-1), and beyond_last when the rank
+    falls past the last finite bound b(k) (value is then b(k) and the error is unbounded above).
+    """
+    bounds = sorted(cumulative)
+    total = cumulative[math.inf] if math.inf in cumulative else cumulative[bounds[-1]]
+    if total <= 0:
+        return {"value": None, "bucket": None, "max_error": None, "beyond_last": False, "count": 0}
+
+    rank = q * total
+    prev_bound, prev_count = 0.0, 0.0
+    for bound in bounds:
+        count = cumulative[bound]
+        if prev_count < rank <= count:
+            if math.isinf(bound):
+                break
+            value = prev_bound + (bound - prev_bound) * (rank - prev_count) / (count - prev_count)
+
+            return {
+                "value": value, "bucket": [prev_bound, bound], "max_error": bound - prev_bound,
+                "beyond_last": False, "count": total,
+            }
+        prev_bound, prev_count = bound, count
+
+    last_finite = max(b for b in bounds if not math.isinf(b))
+
+    return {"value": last_finite, "bucket": [last_finite, math.inf], "max_error": None, "beyond_last": True, "count": total}
+
+
+def get_share_at_most(cumulative: dict[float, float], threshold: float) -> float | None:
+    """Share of observations <= threshold (M4): c(threshold) / c(+Inf)."""
+    total = cumulative.get(math.inf, 0.0)
+
+    return cumulative[threshold] / total if total > 0 else None
+
+
+def get_m4_threshold(p99_server_s: float, bounds: tuple[float, ...]) -> float:
+    """Bucket bound nearest to p99; on a tie the larger bound wins."""
+    # Rounding makes float ties (e.g. 0.0075 between 0.005 and 0.01) compare equal, so the larger bound wins.
+    return min(bounds, key=lambda b: (round(abs(b - p99_server_s), 12), -b))
+
+
+def check_generator_limited(throughput: float, last_step: dict[str, Any], generator_limit: float) -> bool:
+    """Spec step 7: X(N) >= 0.9 G, or the last step still achieved >= 0.9 of its target."""
+    last_share = last_step["achieved_mean"] / last_step["target_rate"]
+
+    return throughput >= GENERATOR_LIMIT_SHARE * generator_limit or last_share >= GENERATOR_LIMIT_SHARE
+
+
+def get_usl_fit(throughputs: dict[int, float]) -> dict[str, Any]:
+    """USL fit: least squares for sigma, kappa without intercept over all N > 1; lambda = X(1).
+
+    `throughputs` must contain N = 1 and only the points admitted to the fit.
+    """
+    lam = throughputs[1]
+    relative = {n: x / lam for n, x in throughputs.items()}
+    points = [(n - 1, n * (n - 1), n / relative[n] - 1) for n in throughputs if n > 1]
+    if len(points) < 2:
+        raise ValueError("USL fit needs at least two points with N > 1")
+
+    suu = sum(u * u for u, _, _ in points)
+    svv = sum(v * v for _, v, _ in points)
+    suv = sum(u * v for u, v, _ in points)
+    suy = sum(u * y for u, _, y in points)
+    svy = sum(v * y for _, v, y in points)
+    det = suu * svv - suv**2
+    sigma = (svv * suy - suv * svy) / det
+    kappa = (suu * svy - suv * suy) / det
+    fallback = None
+    if sigma < 0:
+        fallback, sigma, kappa = "sigma=0", 0.0, svy / svv
+    elif kappa < 0:
+        fallback, sigma, kappa = "kappa=0", suy / suu, 0.0
+    # Both one-parameter estimates can still be negative (super-linear data); clamp to the physical range.
+    sigma, kappa = max(sigma, 0.0), max(kappa, 0.0)
+
+    peak_n = math.sqrt((1 - sigma) / kappa) if kappa > 0 and sigma < 1 else None
+    asymptote = lam / sigma if kappa == 0 and sigma > 0 else None
+
+    return {
+        "lambda": lam,
+        "sigma": sigma,
+        "kappa": kappa,
+        "fallback": fallback,
+        "n_star": peak_n,
+        "x_at_n_star": get_usl_throughput(lam, sigma, kappa, peak_n) if peak_n else None,
+        "asymptote": asymptote,
+        "relative": {str(n): c for n, c in relative.items()},
+        "fit_points": [{"N": u + 1, "u": u, "v": v, "y": y} for u, v, y in points],
+    }
+
+
+def get_usl_throughput(lam: float, sigma: float, kappa: float, n: float) -> float:
+    return lam * n / (1 + sigma * (n - 1) + kappa * n * (n - 1))

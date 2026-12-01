@@ -1,0 +1,71 @@
+{
+  "web_cpus": 1.0,
+  "generator_limit": 11999.667,
+  "docker": {
+    "ncpu": 20,
+    "mem_total_gib": 15.48,
+    "os": "Docker Desktop"
+  },
+  "rows": [
+    {
+      "N": 1,
+      "X": 600.0,
+      "spread": 1.069,
+      "at_step": 3,
+      "at_target_rate": 600,
+      "p99_client_ms": 19.076,
+      "p99_server": "6.88 ms",
+      "p99_server_ms": 6.883333333333389,
+      "non_2xx_share": 0.0,
+      "cpu_per_instance_cores": 0.7889999999999997,
+      "in_flight_per_instance": 5.333333333333333,
+      "stop_reason": "saturated",
+      "generator_limited": false
+    },
+    {
+      "N": 2,
+      "X": 799.867,
+      "spread": 0.915,
+      "at_step": 4,
+      "at_target_rate": 800,
+      "p99_client_ms": 52.349,
+      "p99_server": "25.89 ms",
+      "p99_server_ms": 25.887835167276762,
+      "non_2xx_share": 0.0,
+      "cpu_per_instance_cores": 0.707606917923238,
+      "in_flight_per_instance": 1.1666666666666667,
+      "stop_reason": "saturated",
+      "generator_limited": false
+    },
+    {
+      "N": 3,
+      "X": 800.667,
+      "spread": 22.128,
+      "at_step": 4,
+      "at_target_rate": 800,
+      "p99_client_ms": 130.357,
+      "p99_server": "184.14 ms",
+      "p99_server_ms": 184.14334532374093,
+      "non_2xx_share": 0.0,
+      "cpu_per_instance_cores": 0.6653092024130919,
+      "in_flight_per_instance": 0.6666666666666666,
+      "stop_reason": "saturated",
+      "generator_limited": false
+    },
+    {
+      "N": 4,
+      "X": 884.2,
+      "spread": 227.521,
+      "at_step": 5,
+      "at_target_rate": 1000,
+      "p99_client_ms": 1939.026,
+      "p99_server": "192.75 ms",
+      "p99_server_ms": 192.7534246575343,
+      "non_2xx_share": 0.0,
+      "cpu_per_instance_cores": 0.6382499999999995,
+      "in_flight_per_instance": 21.416666666666668,
+      "stop_reason": "saturated",
+      "generator_limited": false
+    }
+  ]
+}

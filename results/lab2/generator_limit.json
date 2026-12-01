@@ -1,0 +1,8 @@
+{
+  "G": 11999.667,
+  "spread": 7.641,
+  "at_step": 60,
+  "at_target_rate": 12000,
+  "stop_reason": "max_steps",
+  "processes": 8
+}

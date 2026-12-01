@@ -28,7 +28,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1.0"
+          # Variant value 1.0; lab 2 step 7 halves it (WEB_CPUS=0.5) only if the series is generator-limited.
+          cpus: "${WEB_CPUS:-1.0}"
           memory: 768M
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]

@@ -1,0 +1,67 @@
+[
+  {
+    "step": 1,
+    "target_rate": 200,
+    "achieved_mean": 200.0,
+    "p99_client_ms": 5.104,
+    "p99_server": "4.95 ms",
+    "bucket_ms": [
+      0.0,
+      5.0
+    ],
+    "max_error_ms": 5.0,
+    "observations": 3000.3
+  },
+  {
+    "step": 2,
+    "target_rate": 400,
+    "achieved_mean": 400.0,
+    "p99_client_ms": 5.504,
+    "p99_server": "4.96 ms",
+    "bucket_ms": [
+      0.0,
+      5.0
+    ],
+    "max_error_ms": 5.0,
+    "observations": 5999.7
+  },
+  {
+    "step": 3,
+    "target_rate": 600,
+    "achieved_mean": 600.0,
+    "p99_client_ms": 19.076,
+    "p99_server": "6.88 ms",
+    "bucket_ms": [
+      5.0,
+      10.0
+    ],
+    "max_error_ms": 5.0,
+    "observations": 8988.0
+  },
+  {
+    "step": 4,
+    "target_rate": 800,
+    "achieved_mean": 438.533,
+    "p99_client_ms": 5003.159,
+    "p99_server": "> 1000 ms",
+    "bucket_ms": [
+      1000.0,
+      "+Inf"
+    ],
+    "max_error_ms": "unbounded",
+    "observations": 8544.0
+  },
+  {
+    "step": 5,
+    "target_rate": 1000,
+    "achieved_mean": 39.333,
+    "p99_client_ms": 5003.578,
+    "p99_server": "> 1000 ms",
+    "bucket_ms": [
+      1000.0,
+      "+Inf"
+    ],
+    "max_error_ms": "unbounded",
+    "observations": 4608.922
+  }
+]

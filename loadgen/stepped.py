@@ -49,6 +49,8 @@ FLUSH_INTERVAL_SECONDS = 0.25
 STEP_EVALUATION_DELAY_SECONDS = 1.0
 QUEUE_POLL_SECONDS = 0.2
 WORKER_DONE = "done"
+CPU_SAMPLE = "cpu"
+CONTROLLER_INDEX = -1
 
 STOP_SATURATED = "saturated"
 STOP_GENERATOR_LIMIT = "generator_limit"
@@ -70,6 +72,45 @@ def build_profile(max_steps: int = MAX_STEPS) -> list[Phase]:
         phases.append(Phase(k, start, start + STEP_SECONDS, STEP_START_RATE + (k - 1) * STEP_INCREMENT_RATE))
 
     return phases
+
+
+def get_rss_bytes() -> int:
+    """Resident memory of the current process; 0 if it cannot be read."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            from ctypes import wintypes
+
+            class ProcessMemoryCounters(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            counters = ProcessMemoryCounters()
+            counters.cb = ctypes.sizeof(counters)
+            kernel32 = ctypes.WinDLL("kernel32")
+            kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+            psapi = ctypes.WinDLL("psapi")
+            psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+            if psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+                return int(counters.WorkingSetSize)
+
+            return 0
+
+        import os
+
+        with open("/proc/self/statm", encoding="ascii") as f:
+            return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+    except (OSError, ValueError, AttributeError):
+        return 0
+
+
+def build_cpu_sample(index: int, t0: float) -> tuple[str, int, float, float, int]:
+    return CPU_SAMPLE, index, time.perf_counter() - t0, time.process_time(), get_rss_bytes()
 
 
 # ---------- worker: asyncio HTTP client ----------
@@ -162,10 +203,18 @@ def close_connection(conn: tuple[asyncio.StreamReader, asyncio.StreamWriter] | N
         conn[1].close()
 
 
+def log_loop_exception(loop: asyncio.AbstractEventLoop, context: dict[str, Any]) -> None:
+    # Windows Proactor logs a reset peer while closing an already-dead socket; the request was already recorded.
+    if isinstance(context.get("exception"), ConnectionResetError):
+        return
+    loop.default_exception_handler(context)
+
+
 async def run_worker_loop(
     base_url: str, paths: list[str], phases: list[Phase], processes: int, worker_index: int,
     start_at: float, stop_event: Any, out_queue: Any, seed: int,
 ) -> None:
+    asyncio.get_running_loop().set_exception_handler(log_loop_exception)
     parsed = urlsplit(base_url)
     client = HttpClient(parsed.hostname or "127.0.0.1", parsed.port or 80, MAX_CONNECTIONS_PER_PROCESS)
     rng = random.Random(seed)
@@ -187,6 +236,7 @@ async def run_worker_loop(
     async def flush_batches() -> None:
         while sending or tasks:
             await asyncio.sleep(FLUSH_INTERVAL_SECONDS)
+            out_queue.put(build_cpu_sample(worker_index, t0))
             if batch:
                 out_queue.put(batch[:])
                 batch.clear()
@@ -275,6 +325,8 @@ def run_stepped_profile(
 
     t0 = time.perf_counter() + (start_at - time.time())
     records: list[Record] = []
+    cpu_samples: list[tuple[int, float, float, int]] = []
+    last_controller_sample = -math.inf
     ok_by_second: Counter = Counter()
     finished = 0
     next_step = 1
@@ -289,11 +341,16 @@ def run_stepped_profile(
             item = None
         if item == WORKER_DONE:
             finished += 1
+        elif isinstance(item, tuple) and item[0] == CPU_SAMPLE:
+            cpu_samples.append(item[1:])
         elif item:
             records.extend(item)
             ok_by_second.update(int(r[2]) for r in item if 200 <= r[3] < 300)
 
         now = time.perf_counter() - t0
+        if now - last_controller_sample >= FLUSH_INTERVAL_SECONDS:
+            cpu_samples.append(build_cpu_sample(CONTROLLER_INDEX, t0)[1:])
+            last_controller_sample = now
         while (
             not stop_event.is_set() and next_step < len(phases)
             and now >= phases[next_step].end_s + STEP_EVALUATION_DELAY_SECONDS
@@ -317,6 +374,7 @@ def run_stepped_profile(
     records.sort(key=lambda r: r[0])
     complete_steps = [p for p in phases[1:] if p.end_s <= stopped_at_s]
     seconds = build_seconds(records, phases, stopped_at_s)
+    add_generator_usage(seconds, cpu_samples)
     steps = [build_step_row(records, seconds, p) for p in complete_steps]
     summary = build_summary(steps, stop_reason, generator_limit, processes, start_at, paths)
 
@@ -364,6 +422,37 @@ def build_seconds(records: list[Record], phases: list[Phase], stopped_at_s: floa
     return rows
 
 
+def add_generator_usage(seconds: list[dict[str, Any]], samples: list[tuple[int, float, float, int]]) -> None:
+    """Adds gen_cpu_cores (CPU-seconds per second over all generator processes) and gen_rss_mb to each row."""
+    cpu = [0.0] * len(seconds)
+    rss_by_process: dict[int, list[tuple[float, int]]] = {}
+    by_process: dict[int, list[tuple[float, float]]] = {}
+    for index, t, cpu_s, rss in samples:
+        by_process.setdefault(index, []).append((t, cpu_s))
+        rss_by_process.setdefault(index, []).append((t, rss))
+
+    for points in by_process.values():
+        points.sort()
+        # Spread each CPU increment over the seconds its sampling interval overlaps.
+        for (t1, c1), (t2, c2) in zip(points, points[1:]):
+            if t2 <= t1:
+                continue
+            rate = (c2 - c1) / (t2 - t1)
+            for s in range(max(0, int(t1)), min(len(cpu), int(t2) + 1)):
+                overlap = min(t2, s + 1) - max(t1, s)
+                if overlap > 0:
+                    cpu[s] += rate * overlap
+
+    for row, cores in zip(seconds, cpu):
+        t_end = row["t"] + 1
+        rss = 0
+        for points in rss_by_process.values():
+            before = [value for t, value in points if t <= t_end]
+            rss += before[-1] if before else 0
+        row["gen_cpu_cores"] = round(cores, 3)
+        row["gen_rss_mb"] = round(rss / 2**20, 1)
+
+
 def round_ms(value: float) -> float | None:
     return None if math.isnan(value) else round(value, 3)
 
@@ -389,6 +478,8 @@ def build_step_row(records: list[Record], seconds: list[dict[str, Any]], phase: 
         "p99_ms": round_ms(get_percentile(latencies, 99)),
         "non_2xx_share": round(non_2xx / len(responses), 6) if responses else None,
         "conn_errors": sum(1 for r in completed if r[3] == STATUS_CONN_ERROR),
+        "gen_cpu_cores_mean": round(statistics.fmean(row.get("gen_cpu_cores", 0.0) for row in window), 3) if window else 0.0,
+        "gen_rss_mb_max": max((row.get("gen_rss_mb", 0.0) for row in window), default=0.0),
     }
 
 
@@ -418,9 +509,9 @@ def build_summary(
 
 
 def save_run(result: dict[str, Any], out_path: Path, raw_path: Path | None = None) -> None:
-    """Writes <out>.json (summary, steps, seconds) and <out>.seconds.csv; raw records only if raw_path is given."""
+    """Writes <out>.json (everything except raw records) and <out>.seconds.csv; raw records only if raw_path is given."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {k: result[k] for k in ("summary", "steps", "seconds")}
+    payload = {k: v for k, v in result.items() if k != "records"}
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     with out_path.with_suffix(".seconds.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(result["seconds"][0]) if result["seconds"] else ["t"])
