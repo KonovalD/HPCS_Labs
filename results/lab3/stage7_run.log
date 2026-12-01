@@ -1,0 +1,51 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Ace\PycharmProjects\MasterD\VOS
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 48 items / 44 deselected / 4 selected
+
+tests\test_lab3_stage7_series.py step 1: target=200 achieved=200.0
+step 2: target=400 achieved=400.0
+step 3: target=600 achieved=185.6
+step 4: target=800 achieved=111.0
+
+N=1 pods={'web-5b566f54c4-rns7s': 'k3d-vos-lab3-agent-0'}
+  X=400.0±0.3 at target 400; p99 client=37.865 ms, p99 server=0.023843277410472454; rps by pod={'web-5b566f54c4-rns7s': 400.026668444563}; throttling mean=0.8091603053435115 max=0.8091603053435115; stop=saturated; unreached=False
+.step 1: target=200 achieved=200.0
+step 2: target=400 achieved=400.0
+step 3: target=600 achieved=600.0
+step 4: target=800 achieved=761.0
+step 5: target=1000 achieved=379.6
+step 6: target=1200 achieved=420.6
+
+N=2 pods={'web-5b566f54c4-6dt7v': 'k3d-vos-lab3-agent-1', 'web-5b566f54c4-rns7s': 'k3d-vos-lab3-agent-0'}
+  X=761.0±75.5 at target 800; p99 client=2749.707 ms, p99 server=0.2171574654265379; rps by pod={'web-5b566f54c4-rns7s': 346.8, 'web-5b566f54c4-6dt7v': 405.960397359824}; throttling mean=0.7163120567375887 max=0.7163120567375887; stop=saturated; unreached=False
+.step 1: target=200 achieved=200.0
+step 2: target=400 achieved=400.0
+step 3: target=600 achieved=600.0
+step 4: target=800 achieved=800.0
+step 5: target=1000 achieved=1000.2
+step 6: target=1200 achieved=1028.4
+step 7: target=1400 achieved=369.6
+
+N=3 pods={'web-5b566f54c4-6dt7v': 'k3d-vos-lab3-agent-1', 'web-5b566f54c4-dz2tf': 'k3d-vos-lab3-agent-1', 'web-5b566f54c4-rns7s': 'k3d-vos-lab3-agent-0'}
+  X=1028.4±96.9 at target 1200; p99 client=4600.998 ms, p99 server=0.22855297025476543; rps by pod={'web-5b566f54c4-rns7s': 352.26666666666665, 'web-5b566f54c4-6dt7v': 382.4921661444097, 'web-5b566f54c4-dz2tf': 306.04626358242785}; throttling mean=0.8495934959349594 max=1.0; stop=saturated; unreached=False
+.step 1: target=200 achieved=200.0
+step 2: target=400 achieved=400.0
+step 3: target=600 achieved=600.0
+step 4: target=800 achieved=800.0
+step 5: target=1000 achieved=1000.1
+step 6: target=1200 achieved=1200.1
+step 7: target=1400 achieved=1399.5
+step 8: target=1600 achieved=1594.7
+step 9: target=1800 achieved=1688.2
+step 10: target=2000 achieved=767.3
+step 11: target=2200 achieved=1412.7
+
+N=5 pods={'web-5b566f54c4-6dt7v': 'k3d-vos-lab3-agent-1', 'web-5b566f54c4-9kppp': 'k3d-vos-lab3-agent-0', 'web-5b566f54c4-dm6d2': 'k3d-vos-lab3-agent-0', 'web-5b566f54c4-dz2tf': 'k3d-vos-lab3-agent-1', 'web-5b566f54c4-rns7s': 'k3d-vos-lab3-agent-0'}
+  X=1688.2±81.6 at target 1800; p99 client=4936.546 ms, p99 server=0.09750721810585225; rps by pod={'web-5b566f54c4-rns7s': 356.537974261519, 'web-5b566f54c4-6dt7v': 298.05961192238453, 'web-5b566f54c4-dz2tf': 333.0888725915061, 'web-5b566f54c4-dm6d2': 359.4479263901854, 'web-5b566f54c4-9kppp': 364.8062945922518}; throttling mean=None max=None; stop=saturated; unreached=False
+.
+
+================ 4 passed, 44 deselected in 1011.96s (0:16:51) ================

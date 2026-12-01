@@ -1,0 +1,92 @@
+{
+  "generator_limit": 11999.667,
+  "rows": [
+    {
+      "N": 1,
+      "X": 400.0,
+      "spread": 0.324,
+      "at_step": 2,
+      "at_target_rate": 400,
+      "p99_client_ms": 37.865,
+      "p99_server_ms": 23.843277410472453,
+      "p99_server": "23.84",
+      "non_2xx_share": 0.0,
+      "throttling_mean": 0.7596371882086168,
+      "throttling_max": 0.7596371882086168,
+      "cpu_by_pod": {
+        "web-5b566f54c4-rns7s": 0.47850476978628503
+      },
+      "last_step_share": 0.1388,
+      "stop_reason": "saturated",
+      "unreached": false,
+      "connections_opened": 15527
+    },
+    {
+      "N": 2,
+      "X": 761.05,
+      "spread": 75.522,
+      "at_step": 4,
+      "at_target_rate": 800,
+      "p99_client_ms": 2749.707,
+      "p99_server_ms": 217.1574654265379,
+      "p99_server": "217.16",
+      "non_2xx_share": 0.0,
+      "throttling_mean": 0.90625,
+      "throttling_max": 1.0,
+      "cpu_by_pod": {
+        "web-5b566f54c4-6dt7v": 0.4998917252752698,
+        "web-5b566f54c4-rns7s": 0.47967382119139007
+      },
+      "last_step_share": 0.3505,
+      "stop_reason": "saturated",
+      "unreached": false,
+      "connections_opened": 15870
+    },
+    {
+      "N": 3,
+      "X": 1028.4,
+      "spread": 96.911,
+      "at_step": 6,
+      "at_target_rate": 1200,
+      "p99_client_ms": 4600.998,
+      "p99_server_ms": 228.55297025476543,
+      "p99_server": "228.55",
+      "non_2xx_share": 0.000632,
+      "throttling_mean": 0.9170789279749861,
+      "throttling_max": 0.9441489361702128,
+      "cpu_by_pod": {
+        "web-5b566f54c4-6dt7v": 0.49510257059282514,
+        "web-5b566f54c4-dz2tf": 0.44797237449196264,
+        "web-5b566f54c4-rns7s": 0.48655850346885404
+      },
+      "last_step_share": 0.264,
+      "stop_reason": "saturated",
+      "unreached": false,
+      "connections_opened": 16061
+    },
+    {
+      "N": 5,
+      "X": 1688.15,
+      "spread": 81.624,
+      "at_step": 9,
+      "at_target_rate": 1800,
+      "p99_client_ms": 4936.546,
+      "p99_server_ms": 97.50721810585225,
+      "p99_server": "97.51",
+      "non_2xx_share": 0.001862,
+      "throttling_mean": 0.9490448275059903,
+      "throttling_max": 1.0,
+      "cpu_by_pod": {
+        "web-5b566f54c4-6dt7v": 0.4311302595458409,
+        "web-5b566f54c4-9kppp": 0.5000867159832858,
+        "web-5b566f54c4-dm6d2": 0.5003837476367619,
+        "web-5b566f54c4-dz2tf": 0.4760687885021437,
+        "web-5b566f54c4-rns7s": 0.47258295107636095
+      },
+      "last_step_share": 0.6421,
+      "stop_reason": "saturated",
+      "unreached": false,
+      "connections_opened": 17413
+    }
+  ]
+}

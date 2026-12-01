@@ -40,7 +40,8 @@ def get_per_instance(rows: list[dict[str, Any]]) -> dict[str, float]:
 
 def get_step_server_metrics(client: PrometheusClient, start_at_unix: float, step: dict[str, Any]) -> dict[str, Any]:
     """Bucket increments, CPU, in-flight and request rate per instance over the step's counted window."""
-    window_s = step["end_s"] - step["start_s"] - STEP_TRANSIENT_SECONDS
+    # Lab 2 files have no window_start_s; their transient was the fixed STEP_TRANSIENT_SECONDS.
+    window_s = step["end_s"] - step.get("window_start_s", step["start_s"] + STEP_TRANSIENT_SECONDS)
     at = start_at_unix + step["end_s"]
     queries = build_step_queries(window_s)
     buckets = {

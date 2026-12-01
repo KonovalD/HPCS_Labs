@@ -50,6 +50,7 @@ STEP_EVALUATION_DELAY_SECONDS = 1.0
 QUEUE_POLL_SECONDS = 0.2
 WORKER_DONE = "done"
 CPU_SAMPLE = "cpu"
+CONNECTIONS_OPENED = "connections_opened"
 CONTROLLER_INDEX = -1
 
 STOP_SATURATED = "saturated"
@@ -65,13 +66,21 @@ class Phase:
     rate: float
 
 
-def build_profile(max_steps: int = MAX_STEPS) -> list[Phase]:
+def build_profile(max_steps: int = MAX_STEPS, step_seconds: int = STEP_SECONDS) -> list[Phase]:
     phases = [Phase(0, 0, WARMUP_SECONDS, WARMUP_RATE)]
     for k in range(1, max_steps + 1):
-        start = WARMUP_SECONDS + (k - 1) * STEP_SECONDS
-        phases.append(Phase(k, start, start + STEP_SECONDS, STEP_START_RATE + (k - 1) * STEP_INCREMENT_RATE))
+        start = WARMUP_SECONDS + (k - 1) * step_seconds
+        phases.append(Phase(k, start, start + step_seconds, STEP_START_RATE + (k - 1) * STEP_INCREMENT_RATE))
 
     return phases
+
+
+def build_worker_connections(total: int | None, processes: int) -> list[int | None]:
+    """Splits the generator's total connection count across worker processes as evenly as possible."""
+    if not total:
+        return [None] * processes
+
+    return [total // processes + (1 if i < total % processes else 0) for i in range(processes)]
 
 
 def get_rss_bytes() -> int:
@@ -198,6 +207,66 @@ class HttpClient:
         return STATUS_CONN_ERROR
 
 
+class RotatingHttpClient:
+    """Fixed set of keep-alive connections used in turn; each is replaced after `requests_per_connection` requests.
+
+    Lab 3 connection model: slots wait in a FIFO queue, so all of them carry traffic even at a low rate
+    (LIFO reuse in HttpClient would keep only the few most recent connections busy).
+    """
+
+    def __init__(self, host: str, port: int, connections: int, requests_per_connection: int) -> None:
+        self._host = host
+        self._port = port
+        self._host_header = f"{host}:{port}"
+        self._requests_per_connection = requests_per_connection
+        self._slots: asyncio.Queue[list[Any]] = asyncio.Queue()
+        for _ in range(connections):
+            self._slots.put_nowait([None, 0])  # [connection or None, requests sent on it]
+        self.opened = 0
+
+    async def send_get(self, path: str, sent_at: list[float]) -> int:
+        request = f"GET {path} HTTP/1.1\r\nHost: {self._host_header}\r\n\r\n".encode()
+        slot = await self._slots.get()
+        try:
+            for attempt in range(2):
+                reused = slot[0] is not None
+                try:
+                    if slot[0] is None:
+                        slot[0] = await asyncio.open_connection(self._host, self._port)
+                        slot[1] = 0
+                        self.opened += 1
+                    reader, writer = slot[0]
+                    writer.write(request)
+                    if not sent_at:
+                        sent_at.append(time.perf_counter())
+                    await writer.drain()
+                    status, keep_alive = await read_response(reader)
+                except asyncio.CancelledError:
+                    self._reset_slot(slot)
+                    raise
+                except (OSError, asyncio.IncompleteReadError, ValueError, IndexError):
+                    self._reset_slot(slot)
+                    if reused and attempt == 0:
+                        continue
+
+                    return STATUS_CONN_ERROR
+
+                slot[1] += 1
+                if not keep_alive or slot[1] >= self._requests_per_connection:
+                    self._reset_slot(slot)
+
+                return status
+
+            return STATUS_CONN_ERROR
+        finally:
+            self._slots.put_nowait(slot)
+
+    @staticmethod
+    def _reset_slot(slot: list[Any]) -> None:
+        close_connection(slot[0])
+        slot[0], slot[1] = None, 0
+
+
 def close_connection(conn: tuple[asyncio.StreamReader, asyncio.StreamWriter] | None) -> None:
     if conn is not None:
         conn[1].close()
@@ -213,10 +282,15 @@ def log_loop_exception(loop: asyncio.AbstractEventLoop, context: dict[str, Any])
 async def run_worker_loop(
     base_url: str, paths: list[str], phases: list[Phase], processes: int, worker_index: int,
     start_at: float, stop_event: Any, out_queue: Any, seed: int,
+    connections: int | None = None, requests_per_connection: int | None = None,
 ) -> None:
     asyncio.get_running_loop().set_exception_handler(log_loop_exception)
     parsed = urlsplit(base_url)
-    client = HttpClient(parsed.hostname or "127.0.0.1", parsed.port or 80, MAX_CONNECTIONS_PER_PROCESS)
+    host, port = parsed.hostname or "127.0.0.1", parsed.port or 80
+    if connections:
+        client: HttpClient | RotatingHttpClient = RotatingHttpClient(host, port, connections, requests_per_connection)
+    else:
+        client = HttpClient(host, port, MAX_CONNECTIONS_PER_PROCESS)
     rng = random.Random(seed)
     t0 = time.perf_counter() + (start_at - time.time())
     batch: list[Record] = []
@@ -263,6 +337,7 @@ async def run_worker_loop(
     await flusher
     if batch:
         out_queue.put(batch[:])
+    out_queue.put((CONNECTIONS_OPENED, getattr(client, "opened", 0)))
     out_queue.put(WORKER_DONE)
 
 
@@ -296,8 +371,8 @@ def run_worker(*args: Any) -> None:
 
 # ---------- controller ----------
 
-def get_achieved_mean(ok_by_second: Counter, phase: Phase) -> float:
-    window = range(phase.start_s + STEP_TRANSIENT_SECONDS, phase.end_s)
+def get_achieved_mean(ok_by_second: Counter, phase: Phase, transient_s: int = STEP_TRANSIENT_SECONDS) -> float:
+    window = range(phase.start_s + transient_s, phase.end_s)
 
     return sum(ok_by_second[s] for s in window) / len(window)
 
@@ -305,17 +380,26 @@ def get_achieved_mean(ok_by_second: Counter, phase: Phase) -> float:
 def run_stepped_profile(
     base_url: str, paths: list[str], generator_limit: float | None = None,
     processes: int = PROCESSES_DEFAULT, max_steps: int = MAX_STEPS,
+    step_seconds: int = STEP_SECONDS, transient_seconds: int = STEP_TRANSIENT_SECONDS,
+    connections: int | None = None, requests_per_connection: int | None = None,
 ) -> dict[str, Any]:
-    """Runs the stepped profile; returns {"summary", "steps", "seconds", "records"}."""
-    phases = build_profile(max_steps)
+    """Runs the stepped profile; returns {"summary", "steps", "seconds", "records"}.
+
+    `connections` set: lab 3 model, that many connections in total, each replaced after `requests_per_connection`.
+    """
+    phases = build_profile(max_steps, step_seconds)
     ctx = multiprocessing.get_context("spawn")
     stop_event = ctx.Event()
     out_queue = ctx.Queue()
     start_at = time.time() + START_DELAY_SECONDS + 0.1 * processes
+    worker_connections = build_worker_connections(connections, processes)
     workers = [
         ctx.Process(
             target=run_worker,
-            args=(base_url, paths, phases, processes, i, start_at, stop_event, out_queue, random.randrange(2**31)),
+            args=(
+                base_url, paths, phases, processes, i, start_at, stop_event, out_queue, random.randrange(2**31),
+                worker_connections[i], requests_per_connection,
+            ),
             daemon=True,
         )
         for i in range(processes)
@@ -333,6 +417,7 @@ def run_stepped_profile(
     saturated_streak = 0
     stop_reason = STOP_MAX_STEPS
     stopped_at_s = math.inf
+    connections_opened = 0
 
     while finished < processes:
         try:
@@ -343,6 +428,8 @@ def run_stepped_profile(
             finished += 1
         elif isinstance(item, tuple) and item[0] == CPU_SAMPLE:
             cpu_samples.append(item[1:])
+        elif isinstance(item, tuple) and item[0] == CONNECTIONS_OPENED:
+            connections_opened += item[1]
         elif item:
             records.extend(item)
             ok_by_second.update(int(r[2]) for r in item if 200 <= r[3] < 300)
@@ -356,7 +443,7 @@ def run_stepped_profile(
             and now >= phases[next_step].end_s + STEP_EVALUATION_DELAY_SECONDS
         ):
             phase = phases[next_step]
-            achieved = get_achieved_mean(ok_by_second, phase)
+            achieved = get_achieved_mean(ok_by_second, phase, transient_seconds)
             saturated_streak = saturated_streak + 1 if achieved < SATURATION_SHARE * phase.rate else 0
             print(f"step {phase.index}: target={phase.rate:.0f} achieved={achieved:.1f}", flush=True)
             if saturated_streak >= SATURATED_STEPS_TO_STOP:
@@ -375,8 +462,14 @@ def run_stepped_profile(
     complete_steps = [p for p in phases[1:] if p.end_s <= stopped_at_s]
     seconds = build_seconds(records, phases, stopped_at_s)
     add_generator_usage(seconds, cpu_samples)
-    steps = [build_step_row(records, seconds, p) for p in complete_steps]
+    steps = [build_step_row(records, seconds, p, transient_seconds) for p in complete_steps]
     summary = build_summary(steps, stop_reason, generator_limit, processes, start_at, paths)
+    summary["profile"] |= {"step_s": step_seconds, "transient_s": transient_seconds}
+    summary["connections"] = {
+        "total": connections,
+        "requests_per_connection": requests_per_connection,
+        "opened": connections_opened if connections else None,
+    }
 
     return {"summary": summary, "steps": steps, "seconds": seconds, "records": records}
 
@@ -457,8 +550,10 @@ def round_ms(value: float) -> float | None:
     return None if math.isnan(value) else round(value, 3)
 
 
-def build_step_row(records: list[Record], seconds: list[dict[str, Any]], phase: Phase) -> dict[str, Any]:
-    start, end = phase.start_s + STEP_TRANSIENT_SECONDS, phase.end_s
+def build_step_row(
+    records: list[Record], seconds: list[dict[str, Any]], phase: Phase, transient_s: int = STEP_TRANSIENT_SECONDS,
+) -> dict[str, Any]:
+    start, end = phase.start_s + transient_s, phase.end_s
     window = [row for row in seconds[start:end]]
     achieved = [row["achieved_rate"] for row in window]
     completed = [r for r in records if start <= r[2] < end]
@@ -470,6 +565,7 @@ def build_step_row(records: list[Record], seconds: list[dict[str, Any]], phase: 
         "step": phase.index,
         "target_rate": phase.rate,
         "start_s": phase.start_s,
+        "window_start_s": start,
         "end_s": phase.end_s,
         "achieved_mean": round(statistics.fmean(achieved), 3) if achieved else 0.0,
         "achieved_std": round(statistics.stdev(achieved), 3) if len(achieved) > 1 else 0.0,
@@ -536,6 +632,10 @@ def run_cli() -> None:
     limit.add_argument("--generator-limit-file", type=Path, default=None, help="JSON with key G (from step 6)")
     parser.add_argument("--processes", type=int, default=PROCESSES_DEFAULT)
     parser.add_argument("--max-steps", type=int, default=MAX_STEPS)
+    parser.add_argument("--step-seconds", type=int, default=STEP_SECONDS)
+    parser.add_argument("--transient-seconds", type=int, default=STEP_TRANSIENT_SECONDS)
+    parser.add_argument("--connections", type=int, default=None, help="lab 3: total persistent connections (8·R)")
+    parser.add_argument("--requests-per-connection", type=int, default=None, help="lab 3: replace a connection after this many")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--raw", type=Path, default=None, help="also save raw records here")
     args = parser.parse_args()
@@ -547,7 +647,12 @@ def run_cli() -> None:
         paths = build_paths(list(range(first, last + 1)))
     generator_limit = get_generator_limit(args.generator_limit_file) if args.generator_limit_file else args.generator_limit
 
-    result = run_stepped_profile(args.base_url, paths, generator_limit, args.processes, args.max_steps)
+    if args.connections and not args.requests_per_connection:
+        parser.error("--connections needs --requests-per-connection")
+    result = run_stepped_profile(
+        args.base_url, paths, generator_limit, args.processes, args.max_steps,
+        args.step_seconds, args.transient_seconds, args.connections, args.requests_per_connection,
+    )
     save_run(result, args.out, args.raw)
 
     print(json.dumps({"summary": result["summary"], "steps": result["steps"]}, indent=2))

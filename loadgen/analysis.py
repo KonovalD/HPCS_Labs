@@ -101,5 +101,13 @@ def get_usl_fit(throughputs: dict[int, float]) -> dict[str, Any]:
     }
 
 
+def get_imbalance_factor(rps_by_pod: dict[str, float]) -> float | None:
+    """Lab 3: I = X_max / X_avg over pods; 1 for an even split, N when one pod takes everything."""
+    values = [v for v in rps_by_pod.values() if v is not None]
+    mean = sum(values) / len(values) if values else 0.0
+
+    return max(values) / mean if mean > 0 else None
+
+
 def get_usl_throughput(lam: float, sigma: float, kappa: float, n: float) -> float:
     return lam * n / (1 + sigma * (n - 1) + kappa * n * (n - 1))
