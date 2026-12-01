@@ -15,9 +15,8 @@
 ## Запуск
 
 ```bash
-cp .env.example .env # set POSTGRES_PASSWORD
-docker compose up -d --build
-docker compose up -d --build --scale web=2
+cp .env.example .env
+docker compose up -d --build       # to scale use: docker compose up -d --build --scale web=2
 curl http://localhost:8080/healthz
 ```
 
