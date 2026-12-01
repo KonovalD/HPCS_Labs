@@ -1,0 +1,15 @@
+{
+  "container": "c6983f5613832b0bc0044298aefd24daeb63ee70a88412a2bbea9b10ea127d50",
+  "exit_code": 0,
+  "stop_at_s": 15.001,
+  "docker_stop_duration_s": 0.533,
+  "window_s": [
+    10.001,
+    20.001
+  ],
+  "window_requests": 2000,
+  "window_failed": 0,
+  "window_failed_statuses": [],
+  "run_requests": 6000,
+  "run_failed": 0
+}

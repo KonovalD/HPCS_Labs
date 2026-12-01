@@ -1,3 +1,6 @@
+import socket
+
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -10,6 +13,9 @@ class Settings(BaseSettings):
     POSTGRES_DB: str
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
+
+    DB_POOL_SIZE: int = Field(default=5, ge=1)
+    POD_NAME: str = Field(default_factory=socket.gethostname)
 
     @property
     def database_url(self) -> URL:

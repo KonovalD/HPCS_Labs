@@ -20,6 +20,8 @@ services:
     build: .
     image: surgery-queue-web:latest
     env_file: .env
+    # Longer than GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS so SIGKILL never interrupts the drain.
+    stop_grace_period: 30s
     depends_on:
       db:
         condition: service_healthy

@@ -15,6 +15,11 @@ def get_health_service(session: DBSession) -> HealthInterface:
 HealthServiceDep = Annotated[HealthInterface, Depends(get_health_service)]
 
 
+@router.get("/livez")
+async def get_livez() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 @router.get("/healthz")
 async def get_healthz(service: HealthServiceDep) -> dict[str, str]:
     return await service.get_readiness()

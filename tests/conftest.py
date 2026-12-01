@@ -58,7 +58,8 @@ def wait_until_healthy(timeout_s: float = HEALTHZ_WAIT_SECONDS) -> float:
         try:
             if send_http("GET", "/healthz", timeout=1)[0] == 200:
                 return time.perf_counter() - started
-        except OSError:
+        # ValueError: nginx answers with an HTML 502 page while its cached web IPs are stale after a rescale.
+        except (OSError, ValueError):
             pass
         time.sleep(0.05)
 

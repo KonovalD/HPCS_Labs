@@ -5,11 +5,11 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import settings
-from constants import DB_CONNECT_TIMEOUT_SECONDS, DB_POOL_SIZE, DB_POOL_TIMEOUT_SECONDS
+from constants import DB_CONNECT_TIMEOUT_SECONDS, DB_POOL_TIMEOUT_SECONDS
 
 engine = create_async_engine(
     settings.database_url,
-    pool_size=DB_POOL_SIZE,
+    pool_size=settings.DB_POOL_SIZE,
     max_overflow=0,
     pool_timeout=DB_POOL_TIMEOUT_SECONDS,
     pool_pre_ping=True,
