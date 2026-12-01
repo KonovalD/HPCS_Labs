@@ -16,6 +16,8 @@ RESULTS_DIR = ROOT / "results"
 RAW_DIR = RESULTS_DIR / "raw"
 SUMMARY_FILE = RESULTS_DIR / "summary.json"
 BASE_URL = os.environ.get("LOADGEN_BASE_URL", f"http://127.0.0.1:{os.environ.get('LB_PORT', '8080')}")
+PROMETHEUS_URL = os.environ.get("PROMETHEUS_URL", f"http://127.0.0.1:{os.environ.get('PROMETHEUS_PORT', '9090')}")
+LAB2_DIR = RESULTS_DIR / "lab2"
 
 SEED_COUNT = 100
 LOAD_RATES = (10, 100, 500)
@@ -68,6 +70,8 @@ def wait_until_healthy(timeout_s: float = HEALTHZ_WAIT_SECONDS) -> float:
 
 def scale_web(count: int) -> None:
     run_compose("up", "-d", "--scale", f"web={count}", "--wait")
+    # Lab 2 step 4: the balancer is restarted after every change of the instance count to pick up new addresses.
+    run_compose("restart", "lb")
     wait_until_healthy()
 
 

@@ -51,8 +51,19 @@ services:
     networks:
       - backend
 
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    networks:
+      - backend
+
 volumes:
   pgdata:
+  promdata:
 
 networks:
   backend:

@@ -1,0 +1,25 @@
+{
+  "waited_s": 6.1,
+  "targets": [
+    {
+      "instance": "172.18.0.3:8000",
+      "health": "up",
+      "last_error": ""
+    },
+    {
+      "instance": "172.18.0.8:8000",
+      "health": "up",
+      "last_error": ""
+    },
+    {
+      "instance": "172.18.0.7:8000",
+      "health": "up",
+      "last_error": ""
+    },
+    {
+      "instance": "172.18.0.6:8000",
+      "health": "up",
+      "last_error": ""
+    }
+  ]
+}
