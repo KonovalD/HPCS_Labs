@@ -1,0 +1,15 @@
+# Headless Service: gives db-0 a stable DNS name (db-0.db) and keeps POSTGRES_HOST=db working.
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  labels:
+    app: db
+spec:
+  clusterIP: None
+  selector:
+    app: db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

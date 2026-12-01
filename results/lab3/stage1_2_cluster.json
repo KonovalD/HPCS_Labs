@@ -1,0 +1,31 @@
+{
+  "nodes": [
+    {
+      "name": "k3d-vos-lab3-agent-0",
+      "ready": true,
+      "role_label": null,
+      "taints": [],
+      "has_web_image": true
+    },
+    {
+      "name": "k3d-vos-lab3-agent-1",
+      "ready": true,
+      "role_label": null,
+      "taints": [],
+      "has_web_image": true
+    },
+    {
+      "name": "k3d-vos-lab3-server-0",
+      "ready": true,
+      "role_label": "infra",
+      "taints": [
+        {
+          "effect": "NoSchedule",
+          "key": "node-role.kubernetes.io/control-plane",
+          "value": "true"
+        }
+      ],
+      "has_web_image": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "node": "k3d-vos-lab3-server-0",
+  "ready": true,
+  "max_connections": "100",
+  "migration_succeeded": 1,
+  "table": "surgery_queue",
+  "pvc": {
+    "phase": "Bound",
+    "storage_class": "local-path",
+    "volume": "pvc-fca84195-9b5d-4c4c-8441-1d9fd32643e1"
+  }
+}

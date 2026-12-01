@@ -1,0 +1,28 @@
+# Lab 3, step 1: k3d cluster for variant 11 (1 server + 2 agents).
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: vos-lab3
+servers: 1
+agents: 2
+# Pinned k3s; >= 1.30 is required for lifecycle.preStop.sleep (step 4).
+image: rancher/k3s:v1.31.4-k3s1
+ports:
+  # NodePort is opened on every node by kube-proxy, so the LB can forward even though the server is tainted.
+  - port: 8080:30080   # Service web (NodePort 30080)
+    nodeFilters:
+      - loadbalancer
+  - port: 9090:30090   # Prometheus (NodePort 30090)
+    nodeFilters:
+      - loadbalancer
+options:
+  k3s:
+    extraArgs:
+      # Workloads go to agents only; infra pods (DB, monitoring) tolerate this taint in steps 3 and 5.
+      - arg: --node-taint=node-role.kubernetes.io/control-plane=true:NoSchedule
+        nodeFilters:
+          - server:0
+      # Variant 11 has no Ingress requirement (Д3); metrics-server stays enabled for HPA.
+      - arg: --disable=traefik
+        nodeFilters:
+          - server:0
