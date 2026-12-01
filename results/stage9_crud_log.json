@@ -1,0 +1,357 @@
+[
+  {
+    "request": "POST /surgery-queue",
+    "body": {
+      "patient_code": "P-CRUD-1",
+      "procedure_type": "Холецистектомія",
+      "priority": 4,
+      "queued_on": "2026-11-01",
+      "expected_on": "2026-12-15",
+      "status": "waiting"
+    },
+    "status": 201,
+    "response": {
+      "patient_code": "P-CRUD-1",
+      "procedure_type": "Холецистектомія",
+      "priority": 4,
+      "queued_on": "2026-11-01",
+      "expected_on": "2026-12-15",
+      "status": "waiting",
+      "id": 101
+    }
+  },
+  {
+    "request": "GET /surgery-queue?priority=4&limit=100",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "patient_code": "P-000003",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 4
+        },
+        {
+          "patient_code": "P-000008",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 9
+        },
+        {
+          "patient_code": "P-000013",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 14
+        },
+        {
+          "patient_code": "P-000018",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 19
+        },
+        {
+          "patient_code": "P-000023",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 24
+        },
+        {
+          "patient_code": "P-000028",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 29
+        },
+        {
+          "patient_code": "P-000033",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 34
+        },
+        {
+          "patient_code": "P-000038",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 39
+        },
+        {
+          "patient_code": "P-000043",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 44
+        },
+        {
+          "patient_code": "P-000048",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 49
+        },
+        {
+          "patient_code": "P-000053",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 54
+        },
+        {
+          "patient_code": "P-000058",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 59
+        },
+        {
+          "patient_code": "P-000063",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 64
+        },
+        {
+          "patient_code": "P-000068",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 69
+        },
+        {
+          "patient_code": "P-000073",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 74
+        },
+        {
+          "patient_code": "P-000078",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 79
+        },
+        {
+          "patient_code": "P-000083",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 84
+        },
+        {
+          "patient_code": "P-000088",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 89
+        },
+        {
+          "patient_code": "P-000093",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 94
+        },
+        {
+          "patient_code": "P-000098",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 99
+        },
+        {
+          "patient_code": "P-CRUD-1",
+          "procedure_type": "Холецистектомія",
+          "priority": 4,
+          "queued_on": "2026-11-01",
+          "expected_on": "2026-12-15",
+          "status": "waiting",
+          "id": 101
+        }
+      ],
+      "total": 21,
+      "limit": 100,
+      "offset": 0
+    }
+  },
+  {
+    "request": "GET /surgery-queue/101",
+    "body": null,
+    "status": 200,
+    "response": {
+      "patient_code": "P-CRUD-1",
+      "procedure_type": "Холецистектомія",
+      "priority": 4,
+      "queued_on": "2026-11-01",
+      "expected_on": "2026-12-15",
+      "status": "waiting",
+      "id": 101
+    }
+  },
+  {
+    "request": "PUT /surgery-queue/101",
+    "body": {
+      "patient_code": "P-CRUD-1",
+      "procedure_type": "Холецистектомія",
+      "priority": 1,
+      "queued_on": "2026-11-01",
+      "expected_on": "2026-12-01",
+      "status": "scheduled"
+    },
+    "status": 200,
+    "response": {
+      "patient_code": "P-CRUD-1",
+      "procedure_type": "Холецистектомія",
+      "priority": 1,
+      "queued_on": "2026-11-01",
+      "expected_on": "2026-12-01",
+      "status": "scheduled",
+      "id": 101
+    }
+  },
+  {
+    "request": "DELETE /surgery-queue/101",
+    "body": null,
+    "status": 204,
+    "response": null
+  },
+  {
+    "request": "DELETE /surgery-queue/101",
+    "body": null,
+    "status": 404,
+    "response": {
+      "detail": "Запис черги з id=101 не знайдено"
+    }
+  },
+  {
+    "request": "GET /surgery-queue/101",
+    "body": null,
+    "status": 404,
+    "response": {
+      "detail": "Запис черги з id=101 не знайдено"
+    }
+  },
+  {
+    "request": "POST /surgery-queue",
+    "body": {
+      "patient_code": "P-000001",
+      "procedure_type": "Холецистектомія",
+      "priority": 6,
+      "queued_on": "2026-11-01",
+      "expected_on": "2026-12-15",
+      "status": "waiting"
+    },
+    "status": 400,
+    "response": {
+      "detail": [
+        {
+          "field": "priority",
+          "error": "Пріоритет має бути від 1 до 5"
+        }
+      ]
+    }
+  },
+  {
+    "request": "POST /surgery-queue",
+    "body": {
+      "patient_code": "P-000001",
+      "procedure_type": "Холецистектомія",
+      "priority": 3,
+      "queued_on": "2026-12-20",
+      "expected_on": "2026-12-15",
+      "status": "waiting"
+    },
+    "status": 400,
+    "response": {
+      "detail": [
+        {
+          "field": "expected_on",
+          "error": "Очікувана дата не може бути ранішою за дату постановки в чергу"
+        }
+      ]
+    }
+  },
+  {
+    "request": "POST /surgery-queue",
+    "body": {
+      "patient_code": "P-000001",
+      "procedure_type": "Холецистектомія",
+      "priority": 3,
+      "queued_on": "2026-11-01",
+      "expected_on": "2026-12-15",
+      "status": "waiting",
+      "id": 1
+    },
+    "status": 400,
+    "response": {
+      "detail": [
+        {
+          "field": "id",
+          "error": "Невідоме поле"
+        }
+      ]
+    }
+  },
+  {
+    "request": "PUT /surgery-queue/999999999",
+    "body": {
+      "patient_code": "P-000001",
+      "procedure_type": "Холецистектомія",
+      "priority": 3,
+      "queued_on": "2026-11-01",
+      "expected_on": "2026-12-15",
+      "status": "waiting"
+    },
+    "status": 404,
+    "response": {
+      "detail": "Запис черги з id=999999999 не знайдено"
+    }
+  }
+]

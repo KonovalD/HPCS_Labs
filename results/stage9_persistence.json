@@ -1,0 +1,21 @@
+{
+  "created": {
+    "patient_code": "P-PERSIST",
+    "procedure_type": "Холецистектомія",
+    "priority": 3,
+    "queued_on": "2026-11-01",
+    "expected_on": "2026-12-15",
+    "status": "waiting",
+    "id": 102
+  },
+  "after_down_up_status": 200,
+  "after_down_up": {
+    "patient_code": "P-PERSIST",
+    "procedure_type": "Холецистектомія",
+    "priority": 3,
+    "queued_on": "2026-11-01",
+    "expected_on": "2026-12-15",
+    "status": "waiting",
+    "id": 102
+  }
+}

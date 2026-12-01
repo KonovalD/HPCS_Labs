@@ -1,0 +1,6 @@
+{
+  "id": "uid=10001(app) gid=10001(app) groups=10001(app)",
+  "pid1_uid": "Uid:\t10001\t10001\t10001\t10001",
+  "pid1_gid": "Gid:\t10001\t10001\t10001\t10001",
+  "config_user": "10001:10001"
+}
