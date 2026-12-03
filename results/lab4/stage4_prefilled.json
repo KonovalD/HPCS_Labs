@@ -1,0 +1,86 @@
+{
+  "runs": {
+    "skip_locked": {
+      "claim_mode": "skip_locked",
+      "workers": 5,
+      "tasks": 3000,
+      "first_started_unix": 1796308655.410888,
+      "last_started_unix": 1796308679.052779,
+      "drain_s": 23.69,
+      "done": 3000,
+      "X": 126.6,
+      "dup_tasks_by_results": 0,
+      "D_by_results": 0.0,
+      "p50_claim_ms": 2.32,
+      "p99_claim_ms": 36.76,
+      "mean_claim_ms": 3.239,
+      "claims_empty": 2149.0,
+      "lock_samples_in_drain": 1998,
+      "max_lock_waiters": 0,
+      "mean_lock_waiters": 0.0,
+      "share_samples_with_waiters": 0.0
+    },
+    "for_update": {
+      "claim_mode": "for_update",
+      "workers": 5,
+      "tasks": 3000,
+      "first_started_unix": 1796308687.210877,
+      "last_started_unix": 1796308710.212639,
+      "drain_s": 23.02,
+      "done": 3000,
+      "X": 130.3,
+      "dup_tasks_by_results": 0,
+      "D_by_results": 0.0,
+      "p50_claim_ms": 2.44,
+      "p99_claim_ms": 44.4,
+      "mean_claim_ms": 3.973,
+      "claims_empty": 1665.0,
+      "lock_samples_in_drain": 1946,
+      "max_lock_waiters": 0,
+      "mean_lock_waiters": 0.0,
+      "share_samples_with_waiters": 0.0
+    }
+  },
+  "comparison": {
+    "drain_s": {
+      "skip_locked": 23.69,
+      "for_update": 23.02
+    },
+    "X": {
+      "skip_locked": 126.6,
+      "for_update": 130.3
+    },
+    "D_by_results": {
+      "skip_locked": 0.0,
+      "for_update": 0.0
+    },
+    "p50_claim_ms": {
+      "skip_locked": 2.32,
+      "for_update": 2.44
+    },
+    "p99_claim_ms": {
+      "skip_locked": 36.76,
+      "for_update": 44.4
+    },
+    "mean_claim_ms": {
+      "skip_locked": 3.239,
+      "for_update": 3.973
+    },
+    "claims_empty": {
+      "skip_locked": 2149.0,
+      "for_update": 1665.0
+    },
+    "max_lock_waiters": {
+      "skip_locked": 0,
+      "for_update": 0
+    },
+    "mean_lock_waiters": {
+      "skip_locked": 0.0,
+      "for_update": 0.0
+    },
+    "share_samples_with_waiters": {
+      "skip_locked": 0.0,
+      "for_update": 0.0
+    }
+  }
+}
