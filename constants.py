@@ -12,3 +12,10 @@ BIGINT_MAX: Final[int] = 2**63 - 1
 DB_POOL_SIZE: Final[int] = 10
 DB_POOL_TIMEOUT_SECONDS: Final[int] = 5
 DB_CONNECT_TIMEOUT_SECONDS: Final[int] = 3
+
+# Lab 5, variant 11: structure C1 (bounded task queue)
+LAB5_QUEUE_CAPACITY: Final[int] = 16
+LAB5_THREAD_COUNT: Final[int] = 6
+LAB5_MEASURE_SECONDS: Final[float] = 10.0
+LAB5_WARMUP_SECONDS: Final[float] = 1.0
+LAB5_REPEAT_COUNT: Final[int] = 3

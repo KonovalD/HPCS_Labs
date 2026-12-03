@@ -1,0 +1,158 @@
+{
+  "sync": "rw",
+  "mode": "x1",
+  "runs": [
+    {
+      "write": {
+        "threads": 1,
+        "ops": 3512475,
+        "X_ops_s": 351247.5,
+        "x_per_thread_ops_s": 351247.5,
+        "p50_us": 1.0,
+        "p99_us": 1.7,
+        "h": 1.7,
+        "t_wait_max_ms": 0.221,
+        "w": 0.13687922,
+        "cv": 0.0,
+        "t_cs_mean_us": 0.11582775678118705
+      },
+      "read": {
+        "threads": 1,
+        "ops": 3512475,
+        "X_ops_s": 351247.5,
+        "x_per_thread_ops_s": 351247.5,
+        "p50_us": 0.9,
+        "p99_us": 1.6,
+        "h": 1.777777777777778,
+        "t_wait_max_ms": 0.1693,
+        "w": 0.14704303000000002,
+        "cv": 0.0,
+        "t_cs_mean_us": 0.05027847885038328
+      },
+      "total": {
+        "ops": 7024950,
+        "X_ops_s": 702495.0
+      },
+      "per_thread_ops": [
+        7024950
+      ],
+      "invariant_violations": [],
+      "final_size": 0,
+      "items_put": 1988878
+    },
+    {
+      "write": {
+        "threads": 1,
+        "ops": 3464466,
+        "X_ops_s": 346446.6,
+        "x_per_thread_ops_s": 346446.6,
+        "p50_us": 1.0,
+        "p99_us": 1.7,
+        "h": 1.7,
+        "t_wait_max_ms": 3.6989,
+        "w": 0.13605871,
+        "cv": 0.0,
+        "t_cs_mean_us": 0.11568948865423993
+      },
+      "read": {
+        "threads": 1,
+        "ops": 3464466,
+        "X_ops_s": 346446.6,
+        "x_per_thread_ops_s": 346446.6,
+        "p50_us": 0.9,
+        "p99_us": 1.6,
+        "h": 1.777777777777778,
+        "t_wait_max_ms": 0.1906,
+        "w": 0.14622802,
+        "cv": 0.0,
+        "t_cs_mean_us": 0.0505190987586543
+      },
+      "total": {
+        "ops": 6928932,
+        "X_ops_s": 692893.2
+      },
+      "per_thread_ops": [
+        6928932
+      ],
+      "invariant_violations": [],
+      "final_size": 1,
+      "items_put": 1960209
+    },
+    {
+      "write": {
+        "threads": 1,
+        "ops": 3496218,
+        "X_ops_s": 349621.8,
+        "x_per_thread_ops_s": 349621.8,
+        "p50_us": 1.0,
+        "p99_us": 1.7,
+        "h": 1.7,
+        "t_wait_max_ms": 0.3052,
+        "w": 0.13728081,
+        "cv": 0.0,
+        "t_cs_mean_us": 0.11894309794183315
+      },
+      "read": {
+        "threads": 1,
+        "ops": 3496217,
+        "X_ops_s": 349621.7,
+        "x_per_thread_ops_s": 349621.7,
+        "p50_us": 0.9,
+        "p99_us": 1.6,
+        "h": 1.777777777777778,
+        "t_wait_max_ms": 0.3579,
+        "w": 0.14691615,
+        "cv": 0.0,
+        "t_cs_mean_us": 0.05212451057814775
+      },
+      "total": {
+        "ops": 6992435,
+        "X_ops_s": 699243.5
+      },
+      "per_thread_ops": [
+        6992435
+      ],
+      "invariant_violations": [],
+      "final_size": 0,
+      "items_put": 1975214
+    }
+  ],
+  "median": {
+    "write": {
+      "threads": 1,
+      "ops": 3496218,
+      "X_ops_s": 349621.8,
+      "x_per_thread_ops_s": 349621.8,
+      "p50_us": 1.0,
+      "p99_us": 1.7,
+      "h": 1.7,
+      "t_wait_max_ms": 0.3052,
+      "w": 0.13687922,
+      "cv": 0.0,
+      "t_cs_mean_us": 0.11582775678118705
+    },
+    "read": {
+      "threads": 1,
+      "ops": 3496217,
+      "X_ops_s": 349621.7,
+      "x_per_thread_ops_s": 349621.7,
+      "p50_us": 0.9,
+      "p99_us": 1.6,
+      "h": 1.777777777777778,
+      "t_wait_max_ms": 0.1906,
+      "w": 0.14691615,
+      "cv": 0.0,
+      "t_cs_mean_us": 0.0505190987586543
+    },
+    "total": {
+      "ops": 6992435,
+      "X_ops_s": 699243.5
+    },
+    "per_thread_ops": [
+      6992435
+    ],
+    "invariant_violations": [],
+    "final_size": 0,
+    "items_put": 1975214
+  }
+}
