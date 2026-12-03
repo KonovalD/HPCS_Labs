@@ -19,3 +19,11 @@ HTTP_REQUESTS_IN_PROGRESS = Gauge(
     "http_requests_in_progress",
     "Number of HTTP requests being processed.",
 )
+TASKS_QUEUED = Gauge(
+    "tasks_queued",
+    "Number of tasks in status queued, refreshed from the database every few seconds.",
+)
+TASKS_RUNNING = Gauge(
+    "tasks_running",
+    "Number of tasks in status running, refreshed from the database every few seconds.",
+)

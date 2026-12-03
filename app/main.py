@@ -1,28 +1,46 @@
 import argparse
+import asyncio
 import signal
 import threading
 from collections.abc import AsyncIterator, Iterator
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, suppress
 
 import uvicorn
 from fastapi import FastAPI
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.core.db import engine
+from app.core.db import engine, session_factory
 from app.core.loggers_setup import app_logger
 from app.core.middleware import MetricsMiddleware, PodHeaderMiddleware
 from app.exceptions.handlers import register_exception_handlers
-from constants import GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS
+from app.services.tasks.tasks_interface import TasksInterface
+from constants import GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS, TASK_GAUGES_REFRESH_SECONDS
 
 HANDLED_SIGNALS = (signal.SIGINT, signal.SIGTERM)
+
+
+async def run_task_gauges_loop() -> None:
+    """Lab 4 step 1: refreshes tasks_queued / tasks_running from the database every few seconds."""
+    while True:
+        try:
+            async with session_factory() as session:
+                await TasksInterface(session).refresh_status_gauges()
+        except (SQLAlchemyError, OSError) as exc:
+            app_logger.warning(f"Task gauges refresh failed: {exc!r}")
+        await asyncio.sleep(TASK_GAUGES_REFRESH_SECONDS)
 
 
 @asynccontextmanager
 async def run_lifespan(_: FastAPI) -> AsyncIterator[None]:
     app_logger.info(f"Service started, pod={settings.POD_NAME}, db_pool_size={settings.DB_POOL_SIZE}")
+    gauges_task = asyncio.create_task(run_task_gauges_loop())
     yield
 
+    gauges_task.cancel()
+    with suppress(asyncio.CancelledError):
+        await gauges_task
     await engine.dispose()
 
     app_logger.info("Service stopped, DB pool closed")

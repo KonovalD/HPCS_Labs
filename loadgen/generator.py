@@ -146,15 +146,21 @@ def run_cli() -> None:
 
     parser = argparse.ArgumentParser(description="Open/closed loop load generator")
     parser.add_argument("--base-url", default="http://127.0.0.1:8080")
-    parser.add_argument("--mode", choices=["open", "closed"], default="open")
+    parser.add_argument("--mode", choices=["open", "closed", "tasks"], default="open",
+                        help="tasks: lab 4, POST /surgery-queue/{id}/tasks at --rate, keeps the created task ids")
     parser.add_argument("--rate", type=float, default=100, help="open loop: requests per second")
     parser.add_argument("--concurrency", type=int, default=10, help="closed loop: workers")
     parser.add_argument("--duration", type=float, default=30)
     parser.add_argument("--warmup", type=float, default=10)
     parser.add_argument("--path", default=None, help="fixed path instead of /surgery-queue/{id}")
     parser.add_argument("--ids", default="1-100", help="id range for /surgery-queue/{id}, e.g. 1-100")
+    parser.add_argument("--count", type=int, default=None, help="tasks mode: tasks to create (default rate·duration)")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
+
+    if args.mode == "tasks":
+        run_task_cli(args)
+        return
 
     if args.path:
         paths = [args.path]
@@ -175,6 +181,20 @@ def run_cli() -> None:
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps({"summary": summary, "records": records}), encoding="utf-8")
+
+
+def run_task_cli(args: argparse.Namespace) -> None:
+    from loadgen.task_generator import build_task_summary, run_task_loop, save_task_run
+
+    first, last = (int(x) for x in args.ids.split("-"))
+    count = args.count or round(args.rate * args.duration)
+    records = run_task_loop(args.base_url, list(range(first, last + 1)), args.rate, count)
+    summary = build_task_summary(records, args.rate)
+
+    print(json.dumps({k: v for k, v in summary.items() if k != "task_ids"}, indent=2))
+
+    if args.out:
+        save_task_run(records, summary, args.out)
 
 
 if __name__ == "__main__":

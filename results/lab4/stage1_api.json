@@ -1,0 +1,75 @@
+{
+  "post": {
+    "code": 202,
+    "body": {
+      "id": 37,
+      "record_id": 5,
+      "status": "queued",
+      "seed": 1092540584,
+      "attempts": 0,
+      "max_attempts": 3,
+      "token": 0,
+      "lease_until": null,
+      "worker_id": null,
+      "created_at": "2026-12-03T12:36:34.812001Z",
+      "started_at": null,
+      "finished_at": null,
+      "result": null
+    }
+  },
+  "post_missing_record": {
+    "code": 404,
+    "body": {
+      "detail": "Запис черги з id=9223372036854775807 не знайдено"
+    }
+  },
+  "get": {
+    "code": 200,
+    "body": {
+      "id": 37,
+      "record_id": 5,
+      "status": "queued",
+      "seed": 1092540584,
+      "attempts": 0,
+      "max_attempts": 3,
+      "token": 0,
+      "lease_until": null,
+      "worker_id": null,
+      "created_at": "2026-12-03T12:36:34.812001Z",
+      "started_at": null,
+      "finished_at": null,
+      "result": null
+    }
+  },
+  "get_missing": {
+    "code": 404,
+    "body": {
+      "detail": "Задачу з id=9223372036854775807 не знайдено"
+    }
+  },
+  "list_queued_page_1": {
+    "code": 200,
+    "total": 3,
+    "ids": [
+      37,
+      38
+    ]
+  },
+  "list_queued_page_2": {
+    "code": 200,
+    "ids": [
+      39
+    ]
+  },
+  "list_bad_status": {
+    "code": 400,
+    "body": {
+      "detail": [
+        {
+          "field": "status",
+          "error": "Допустимі значення: 'queued', 'running', 'done' or 'failed'"
+        }
+      ]
+    }
+  }
+}

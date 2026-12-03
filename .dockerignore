@@ -14,3 +14,4 @@ logs
 **/*.pyc
 Dockerfile
 docker-compose.yml
+Dockerfile.worker

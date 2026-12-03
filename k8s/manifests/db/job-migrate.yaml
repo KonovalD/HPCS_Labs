@@ -1,4 +1,4 @@
-# Applies db/init/001_schema.sql (ConfigMap db-schema, created by k8s/deploy.sh); the SQL is idempotent.
+# Applies db/init/*.sql in order (ConfigMap db-schema, created by k8s/deploy.sh); the SQL is idempotent.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -27,7 +27,7 @@ spec:
       containers:
         - name: migrate
           image: postgres:16-alpine
-          command: ["sh", "-c", "psql -h db -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -v ON_ERROR_STOP=1 -f /schema/001_schema.sql"]
+          command: ["sh", "-c", "psql -h db -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -v ON_ERROR_STOP=1 -f /schema/001_schema.sql -f /schema/002_tasks.sql"]
           env:
             - name: POSTGRES_USER
               valueFrom:

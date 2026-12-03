@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: worker-config
+data:
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  DB_POOL_SIZE: "2"        # one task at a time: claim/store connection + one spare (heartbeat in step 5)
+  WEB_URL: http://web:8000
+  LEASE_SECONDS: "5"       # variant 11: L = 5 s
+  POLL_INTERVAL_MS: "100"  # variant 11: T_poll = 100 ms
+  FAIL_RATE: "0"           # 0 in steps 2-8, 0.15 in step 9

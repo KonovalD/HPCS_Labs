@@ -1,0 +1,134 @@
+{
+  "columns": [
+    {
+      "table": "task_results",
+      "column": "task_id",
+      "type": "bigint",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "table": "task_results",
+      "column": "token",
+      "type": "bigint",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "table": "task_results",
+      "column": "worker_id",
+      "type": "character varying",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "table": "task_results",
+      "column": "result",
+      "type": "jsonb",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "table": "task_results",
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "default": "now()",
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "id",
+      "type": "bigint",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "record_id",
+      "type": "bigint",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "status",
+      "type": "character varying",
+      "default": "'queued'::character varying",
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "seed",
+      "type": "bigint",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "attempts",
+      "type": "integer",
+      "default": "0",
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "max_attempts",
+      "type": "integer",
+      "default": "3",
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "token",
+      "type": "bigint",
+      "default": "0",
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "lease_until",
+      "type": "timestamp with time zone",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "table": "tasks",
+      "column": "worker_id",
+      "type": "character varying",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "table": "tasks",
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "default": "now()",
+      "nullable": "NO"
+    },
+    {
+      "table": "tasks",
+      "column": "started_at",
+      "type": "timestamp with time zone",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "table": "tasks",
+      "column": "finished_at",
+      "type": "timestamp with time zone",
+      "default": null,
+      "nullable": "YES"
+    }
+  ],
+  "indexes": [
+    "tasks_pkey: CREATE UNIQUE INDEX tasks_pkey ON public.tasks USING btree (id)",
+    "ix_tasks_status_created_at: CREATE INDEX ix_tasks_status_created_at ON public.tasks USING btree (status, created_at)"
+  ],
+  "constraints": [
+    "task_results task_results_pkey: PRIMARY KEY (task_id)",
+    "task_results task_results_task_id_fkey: FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE",
+    "tasks tasks_pkey: PRIMARY KEY (id)",
+    "tasks tasks_record_id_fkey: FOREIGN KEY (record_id) REFERENCES surgery_queue(id) ON DELETE CASCADE",
+    "tasks tasks_status_chk: CHECK (((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying, 'done'::character varying, 'failed'::character varying])::text[])))"
+  ]
+}

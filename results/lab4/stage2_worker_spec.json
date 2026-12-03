@@ -1,0 +1,36 @@
+{
+  "replicas_in_manifest": false,
+  "image": "surgery-queue-worker:lab4",
+  "resources": {
+    "limits": {
+      "cpu": "500m",
+      "memory": "512Mi"
+    },
+    "requests": {
+      "cpu": "250m"
+    }
+  },
+  "termination_grace_s": 30,
+  "worker_id_source": {
+    "fieldRef": {
+      "apiVersion": "v1",
+      "fieldPath": "metadata.name"
+    }
+  },
+  "ports": [
+    {
+      "containerPort": 9100,
+      "name": "metrics",
+      "protocol": "TCP"
+    }
+  ],
+  "configmap": {
+    "DB_POOL_SIZE": "2",
+    "FAIL_RATE": "0",
+    "LEASE_SECONDS": "5",
+    "POLL_INTERVAL_MS": "100",
+    "POSTGRES_HOST": "db",
+    "POSTGRES_PORT": "5432",
+    "WEB_URL": "http://web:8000"
+  }
+}

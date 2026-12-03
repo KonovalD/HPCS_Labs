@@ -29,6 +29,24 @@ data:
           - source_labels: [__meta_kubernetes_pod_node_name]
             target_label: node
 
+      # Lab 4: every worker pod is a separate target, same discovery as web.
+      - job_name: worker
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [surgery-queue]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: worker
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_container_port_name]
+            regex: metrics
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+
       # cAdvisor built into kubelet: CPU usage, CFS periods/throttling, memory per container.
       - job_name: kubelet-cadvisor
         scheme: https

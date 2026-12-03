@@ -1,0 +1,42 @@
+{
+  "worker_pod": "worker-78988d9c66-6f4f7",
+  "tasks": 20,
+  "created": 20,
+  "statuses": [
+    "done"
+  ],
+  "workers": [
+    "worker-78988d9c66-6f4f7"
+  ],
+  "max_attempts_seen": 1,
+  "done_by_metrics": 20.0,
+  "claims_task": 20.0,
+  "step_mean_ms": {
+    "claim": 9.28,
+    "fetch": 4.54,
+    "process": 11.0,
+    "store": 13.69
+  },
+  "t_io_ms": 18.23,
+  "t_cpu_ms": 11.0,
+  "x1_estimate_per_s": 12.62,
+  "wall_s": 3.2,
+  "sample_task": {
+    "id": 45,
+    "seed": 1677346473,
+    "result": {
+      "p_lo": 204,
+      "p_hi": 3891,
+      "removed": 6535,
+      "mean": 2054.8275113981117,
+      "std": 1183.312975362299
+    }
+  },
+  "sample_recomputed_locally": {
+    "p_lo": 204,
+    "p_hi": 3891,
+    "removed": 6535,
+    "mean": 2054.8275113981117,
+    "std": 1183.312975362299
+  }
+}

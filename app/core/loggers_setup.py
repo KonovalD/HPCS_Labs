@@ -7,3 +7,4 @@ logger.add(sys.stderr, level="INFO", format="{time:YYYY-MM-DD HH:mm:ss.SSS} | {l
 
 app_logger = logger.bind(name="app")
 db_logger = logger.bind(name="db")
+worker_logger = logger.bind(name="worker")

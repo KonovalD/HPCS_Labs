@@ -29,4 +29,17 @@ class Settings(BaseSettings):
         )
 
 
+class WorkerSettings(BaseSettings):
+    """Lab 4 worker settings; a separate class so the web service needs none of these variables."""
+
+    model_config = SettingsConfigDict(env_file=".env", case_sensitive=True, extra="ignore")
+
+    WEB_URL: str = "http://web:8000"
+    LEASE_SECONDS: float = Field(default=5, gt=0)
+    POLL_INTERVAL_MS: float = Field(default=100, ge=0)
+    FAIL_RATE: float = Field(default=0, ge=0, le=1)
+    WORKER_ID: str = Field(default_factory=socket.gethostname)
+    METRICS_PORT: int = 9100
+
+
 settings = Settings()

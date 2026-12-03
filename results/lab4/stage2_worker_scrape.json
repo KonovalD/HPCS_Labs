@@ -1,0 +1,29 @@
+{
+  "pod": "worker-78988d9c66-6f4f7",
+  "up": [
+    {
+      "metric": {
+        "__name__": "up",
+        "instance": "10.42.2.26:9100",
+        "job": "worker",
+        "node": "k3d-vos-lab3-agent-1",
+        "pod": "worker-78988d9c66-6f4f7"
+      },
+      "value": [
+        1796301412.67,
+        "1"
+      ]
+    }
+  ],
+  "worker_series": [
+    "worker_claims_created",
+    "worker_claims_total",
+    "worker_task_duration_seconds_bucket",
+    "worker_task_duration_seconds_count",
+    "worker_task_duration_seconds_created",
+    "worker_task_duration_seconds_sum",
+    "worker_tasks_created",
+    "worker_tasks_in_flight",
+    "worker_tasks_total"
+  ]
+}
