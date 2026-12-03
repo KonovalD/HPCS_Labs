@@ -4,6 +4,8 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
+from app.schemas.task import ClaimMode, StoreMode
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", case_sensitive=True, extra="ignore")
@@ -40,6 +42,9 @@ class WorkerSettings(BaseSettings):
     FAIL_RATE: float = Field(default=0, ge=0, le=1)
     WORKER_ID: str = Field(default_factory=socket.gethostname)
     METRICS_PORT: int = 9100
+    # Lab 4 steps 3-4 switch these per experiment; the defaults are the correct (final) behaviour.
+    CLAIM_MODE: ClaimMode = "skip_locked"
+    STORE_MODE: StoreMode = "idempotent"
 
 
 settings = Settings()

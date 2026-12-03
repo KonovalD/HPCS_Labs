@@ -1,0 +1,14 @@
+{
+  "X_R": 144.3,
+  "target_rate": 187.59,
+  "sent": 22511,
+  "created": 22511,
+  "not_2xx": 0,
+  "achieved_send_rate": 187.59012347050196,
+  "queue_at_generator_end_db": 6354,
+  "running_at_generator_end_db": 5,
+  "queue_gauge_after_end": 5469.0,
+  "expected_backlog": 5195,
+  "W_q_first_100_s": 0.21639594,
+  "W_q_last_100_s": 44.69524519
+}

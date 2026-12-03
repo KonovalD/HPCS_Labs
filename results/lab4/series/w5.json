@@ -1,0 +1,72 @@
+{
+  "W": 5,
+  "web_replicas": 2,
+  "queue_size": 5850,
+  "worker_pods": [
+    "worker-d6f6b4f5b-7kpz2",
+    "worker-d6f6b4f5b-bkhh6",
+    "worker-d6f6b4f5b-ltxpk",
+    "worker-d6f6b4f5b-sr98l",
+    "worker-d6f6b4f5b-t9mhw"
+  ],
+  "tasks": 5850,
+  "statuses": {
+    "done": 5850
+  },
+  "tasks_with_more_than_one_result": 0,
+  "first_started_unix": 1796303978.018018,
+  "t_empty_unix": 1796304018.751352,
+  "last_finished_unix": 1796304018.768775,
+  "drain_s": 40.73,
+  "window_s": 30,
+  "per_second_done": [
+    144,
+    143,
+    144,
+    145,
+    145,
+    147,
+    141,
+    147,
+    146,
+    145,
+    144,
+    143,
+    144,
+    144,
+    146,
+    144,
+    145,
+    145,
+    144,
+    145,
+    144,
+    143,
+    143,
+    142,
+    142,
+    144,
+    144,
+    146,
+    144,
+    146
+  ],
+  "X": 144.3,
+  "spread": 1.417866293973521,
+  "p99_claim_ms": 39.56,
+  "step_mean_ms": {
+    "claim": 3.65,
+    "fetch": 3.55,
+    "process": 17.22,
+    "store": 7.14
+  },
+  "db_tx_per_s": 1174.9,
+  "db_cpu_cores": 0.277,
+  "worker_cpu_cores": {
+    "worker-d6f6b4f5b-7kpz2": 0.446,
+    "worker-d6f6b4f5b-t9mhw": 0.5,
+    "worker-d6f6b4f5b-sr98l": 0.451,
+    "worker-d6f6b4f5b-ltxpk": 0.499,
+    "worker-d6f6b4f5b-bkhh6": 0.428
+  }
+}

@@ -37,12 +37,13 @@ def build_step_queries(window_s: int, pods: list[str]) -> dict[str, str]:
 
 def get_counter_deltas(
     client: PrometheusClient, metric: str, pods: list[str], window_start_unix: float, end_unix: float,
+    container: str = "web",
 ) -> dict[str, dict[str, float]]:
     """Per pod: counter increase between the last sample <= window start and the first sample >= window end.
 
     Falls back to the nearest samples inside the lookaround when there is none on one side.
     """
-    selector = f'namespace="{NAMESPACE}",container="web",pod=~"{build_pod_regex(pods)}"'
+    selector = f'namespace="{NAMESPACE}",container="{container}",pod=~"{build_pod_regex(pods)}"'
     lookback = int(end_unix - window_start_unix) + 2 * CADVISOR_LOOKAROUND_SECONDS
     rows = client.get_instant(f"{metric}{{{selector}}}[{lookback}s]", end_unix + CADVISOR_LOOKAROUND_SECONDS)
     deltas: dict[str, dict[str, float]] = {}

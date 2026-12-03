@@ -1,0 +1,66 @@
+{
+  "W": 2,
+  "web_replicas": 2,
+  "queue_size": 2340,
+  "worker_pods": [
+    "worker-d6f6b4f5b-42bbx",
+    "worker-d6f6b4f5b-scv5x"
+  ],
+  "tasks": 2340,
+  "statuses": {
+    "done": 2340
+  },
+  "tasks_with_more_than_one_result": 0,
+  "first_started_unix": 1796303862.97204,
+  "t_empty_unix": 1796303901.53247,
+  "last_finished_unix": 1796303901.552586,
+  "drain_s": 38.56,
+  "window_s": 30,
+  "per_second_done": [
+    63,
+    62,
+    63,
+    63,
+    63,
+    63,
+    62,
+    62,
+    60,
+    63,
+    62,
+    62,
+    62,
+    62,
+    63,
+    62,
+    62,
+    62,
+    59,
+    62,
+    60,
+    61,
+    59,
+    57,
+    63,
+    62,
+    62,
+    63,
+    60,
+    62
+  ],
+  "X": 61.7,
+  "spread": 1.4656997857914034,
+  "p99_claim_ms": 24.89,
+  "step_mean_ms": {
+    "claim": 3.24,
+    "fetch": 3.33,
+    "process": 15.62,
+    "store": 7.34
+  },
+  "db_tx_per_s": 512.5,
+  "db_cpu_cores": 0.123,
+  "worker_cpu_cores": {
+    "worker-d6f6b4f5b-scv5x": 0.441,
+    "worker-d6f6b4f5b-42bbx": 0.491
+  }
+}

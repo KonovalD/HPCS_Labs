@@ -1,0 +1,21 @@
+{
+  "X_R": 144.3,
+  "target_rate": 101.01,
+  "sent": 18182,
+  "not_2xx": 0,
+  "status_counts": {
+    "202": 18182
+  },
+  "client_errors": {},
+  "achieved_send_rate": 101.0100789552413,
+  "window_s": 120,
+  "created_in_window": 12121,
+  "lambda": 101.00833333333334,
+  "W_q_s": 0.016312571322498144,
+  "L_q_db_time_average": 1.6520872666666666,
+  "L_q_gauge": 1.66,
+  "gauge_samples": 25,
+  "lambda_times_W_q": 1.6477056416666669,
+  "discrepancy_vs_gauge_pct": 0.7406239959839177,
+  "discrepancy_vs_db_pct": 0.26521752745182203
+}

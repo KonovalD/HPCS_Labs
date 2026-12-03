@@ -23,6 +23,7 @@ TASK_DURATION_BUCKETS_SECONDS: Final[tuple[float, ...]] = (
     0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0,
 )
 WORKER_HTTP_TIMEOUT_SECONDS: Final[int] = 5
+HEARTBEATS_PER_LEASE: Final[int] = 3  # heartbeat every L / 3 seconds
 
 # Lab 4: synthetic slice and its processing (q_lo / q_hi of variant 11).
 SLICE_SIZE: Final[int] = 256

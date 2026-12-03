@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.schemas.task import SliceResult, TaskClaim, TaskOut, TaskPage
+from app.schemas.task import ClaimMode, ExpiredTask, SliceResult, StoreMode, TaskClaim, TaskOut, TaskPage
 from app.services.db_base import DBInterfaceBase
 from app.services.tasks.tasks_db_processor import TasksDBProcessor
 
@@ -30,14 +30,42 @@ class TasksDBInterface(DBInterfaceBase):
 
         return TaskOut.model_validate(task)
 
+    async def claim_task(self, worker_id: str, lease_seconds: float, mode: ClaimMode) -> TaskClaim | None:
+        if mode == "naive":
+            return await self.claim_task_naive(worker_id, lease_seconds)
+
+        return await self.claim_task_locked(worker_id, lease_seconds, skip_locked=mode == "skip_locked")
+
     @DBInterfaceBase.nested_db_request
-    async def claim_task(self, worker_id: str, lease_seconds: float) -> TaskClaim | None:
-        row = await self._processor.claim_task(worker_id, lease_seconds)
+    async def claim_task_locked(self, worker_id: str, lease_seconds: float, skip_locked: bool) -> TaskClaim | None:
+        row = await self._processor.claim_task(worker_id, lease_seconds, skip_locked)
 
         return TaskClaim.model_validate(dict(row)) if row is not None else None
 
+    async def claim_task_naive(self, worker_id: str, lease_seconds: float) -> TaskClaim | None:
+        """Lab 4 step 3: SELECT and UPDATE in separate transactions, no lock; deliberately racy."""
+        task_id = await self._processor.get_oldest_queued_id()
+        await self._async_session.commit()
+
+        if task_id is None:
+            return None
+
+        row = await self._processor.switch_task_to_running(task_id, worker_id, lease_seconds)
+        await self._async_session.commit()
+
+        return TaskClaim.model_validate(dict(row)) if row is not None else None
+
+    async def save_task_outcome(
+        self, claim: TaskClaim, worker_id: str, result: SliceResult, mode: StoreMode = "idempotent",
+    ) -> bool:
+        if mode == "naive":
+            await self.save_task_outcome_naive(claim, worker_id, result)
+            return True
+
+        return await self.save_task_outcome_idempotent(claim, worker_id, result)
+
     @DBInterfaceBase.nested_db_request
-    async def save_task_outcome(self, claim: TaskClaim, worker_id: str, result: SliceResult) -> bool:
+    async def save_task_outcome_idempotent(self, claim: TaskClaim, worker_id: str, result: SliceResult) -> bool:
         """Marks the task done and stores its result in one transaction; False if the token is stale (task lost)."""
         if not await self._processor.finish_task(claim.id, claim.token):
             return False
@@ -47,6 +75,23 @@ class TasksDBInterface(DBInterfaceBase):
         return True
 
     @DBInterfaceBase.nested_db_request
+    async def save_task_outcome_naive(self, claim: TaskClaim, worker_id: str, result: SliceResult) -> None:
+        """Lab 4 step 3: no token check and a plain INSERT, so every duplicate execution leaves its own row."""
+        await self._processor.finish_task_naive(claim.id)
+        await self._processor.save_task_result_naive(claim.id, claim.token, worker_id, result.model_dump())
+
+    @DBInterfaceBase.nested_db_request
     async def switch_task_to_retry(self, claim: TaskClaim) -> str | None:
         """Returns the task to the queue (or to failed after max_attempts); None if the token is stale."""
         return await self._processor.switch_task_to_retry(claim.id, claim.token)
+
+    @DBInterfaceBase.nested_db_request
+    async def extend_task_lease(self, claim: TaskClaim, lease_seconds: float) -> bool:
+        """Heartbeat; False if the task no longer belongs to this claim (stale token or not running)."""
+        return await self._processor.extend_task_lease(claim.id, claim.token, lease_seconds)
+
+    @DBInterfaceBase.nested_db_request
+    async def requeue_expired_tasks(self) -> list[ExpiredTask]:
+        rows = await self._processor.requeue_expired_tasks()
+
+        return [ExpiredTask.model_validate(dict(row)) for row in rows]

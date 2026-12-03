@@ -1,0 +1,46 @@
+{
+  "lease_s": 5,
+  "pause_s": 10,
+  "frozen_pod": "worker-d6f6b4f5b-4bdc9",
+  "other_pod": "worker-d6f6b4f5b-5vxfs",
+  "sigstop_attempts": 2,
+  "stopped_at": "2026-12-03T13:03:58.671142+00:00",
+  "resumed_at": "2026-12-03T13:04:09.055908+00:00",
+  "task_id": 1375,
+  "before": {
+    "attempts": 1,
+    "token": 1,
+    "worker_id": "worker-d6f6b4f5b-4bdc9",
+    "lease_until": "2026-12-03 13:04:03.654672+00"
+  },
+  "at_end_of_pause": {
+    "status": "done",
+    "attempts": 2,
+    "token": 2,
+    "worker_id": "worker-d6f6b4f5b-5vxfs"
+  },
+  "after": {
+    "status": "done",
+    "attempts": 2,
+    "token": 2,
+    "finished_by": "worker-d6f6b4f5b-5vxfs",
+    "result_token": 2
+  },
+  "task_results_rows": 1,
+  "frozen_worker_log": [
+    "2026-12-03 13:04:09.071 | WARNING | worker | Task 1375 token=1: heartbeat updated 0 rows, lease lost",
+    "2026-12-03 13:04:09.077 | WARNING | worker | Task 1375 token=1: 0 rows updated on finish, task lost"
+  ],
+  "other_worker_log": [
+    "2026-12-03 13:04:03.746 | WARNING | worker | Task 1375 token=1 attempts=1: lease expired, now queued",
+    "2026-12-03 13:04:03.768 | INFO | worker | Task 1375 done by worker-d6f6b4f5b-5vxfs, token=2, attempts=2, fetch=3.8ms process=10.7ms store=3.4ms; avg over 146 tasks: t_io=11.6ms t_cpu=17.1ms"
+  ],
+  "series": {
+    "tasks": 100,
+    "statuses": [
+      "done:100"
+    ],
+    "tasks_with_more_than_one_result": 0
+  },
+  "started_at": "2026-12-03T13:03:57.906550+00:00"
+}

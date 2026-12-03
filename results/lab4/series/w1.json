@@ -1,0 +1,64 @@
+{
+  "W": 1,
+  "web_replicas": 2,
+  "queue_size": 1170,
+  "worker_pods": [
+    "worker-d6f6b4f5b-chhm5"
+  ],
+  "tasks": 1170,
+  "statuses": {
+    "done": 1170
+  },
+  "tasks_with_more_than_one_result": 0,
+  "first_started_unix": 1796303765.310873,
+  "t_empty_unix": 1796303803.959114,
+  "last_finished_unix": 1796303803.975531,
+  "drain_s": 38.65,
+  "window_s": 30,
+  "per_second_done": [
+    33,
+    30,
+    28,
+    25,
+    30,
+    32,
+    31,
+    32,
+    31,
+    31,
+    32,
+    31,
+    31,
+    32,
+    31,
+    32,
+    31,
+    31,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    31,
+    31,
+    31,
+    32,
+    32
+  ],
+  "X": 31.166666666666668,
+  "spread": 1.487495774165735,
+  "p99_claim_ms": 22.84,
+  "step_mean_ms": {
+    "claim": 3.0,
+    "fetch": 3.53,
+    "process": 14.48,
+    "store": 7.8
+  },
+  "db_tx_per_s": 268.3,
+  "db_cpu_cores": 0.066,
+  "worker_cpu_cores": {
+    "worker-d6f6b4f5b-chhm5": 0.445
+  }
+}

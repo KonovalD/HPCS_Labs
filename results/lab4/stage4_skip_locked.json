@@ -1,0 +1,55 @@
+{
+  "workers": [
+    "worker-cd4c6d946-687z9",
+    "worker-cd4c6d946-7xmtn",
+    "worker-cd4c6d946-l8nws",
+    "worker-cd4c6d946-rj8tk",
+    "worker-cd4c6d946-wgd4b"
+  ],
+  "tasks": 300,
+  "not_created": 0,
+  "statuses": {
+    "done": 300
+  },
+  "result_rows": 300,
+  "dup_tasks_by_results": 0,
+  "dup_tasks_by_logs": 0,
+  "D_by_results": 0.0,
+  "D_by_logs": 0.0,
+  "done_log_lines": 300,
+  "claims_task": 300.0,
+  "claims_empty": 2293.0,
+  "worker_done": 300.0,
+  "worker_lost": 0.0,
+  "worker_failed": 0.0,
+  "p99_claim_ms": 22.8,
+  "mean_claim_ms": 2.485,
+  "max_lock_waits_pg_stat_activity": 0,
+  "max_not_granted_pg_locks": 0,
+  "lock_sample_count": 4,
+  "lock_samples": [
+    [
+      0.0,
+      0,
+      0
+    ],
+    [
+      1.0,
+      0,
+      0
+    ],
+    [
+      2.02,
+      0,
+      0
+    ],
+    [
+      3.03,
+      0,
+      0
+    ]
+  ],
+  "wall_s": 3.6,
+  "claim_mode": "skip_locked",
+  "results_pk_present": true
+}

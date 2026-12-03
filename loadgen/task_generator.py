@@ -12,6 +12,7 @@ import random
 import socket
 import threading
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -29,42 +30,80 @@ class _TaskConnectionHolder(threading.local):
     conn: http.client.HTTPConnection | None = None
 
 
-def send_task_request(holder: _TaskConnectionHolder, host: str, port: int, record_id: int) -> tuple[int, int | None]:
-    """Returns (HTTP status or STATUS_*, created task id). A POST is never retried: it would create a second task."""
-    if holder.conn is None:
-        holder.conn = http.client.HTTPConnection(host, port, timeout=REQUEST_TIMEOUT_SECONDS)
-    try:
-        holder.conn.request("POST", f"/surgery-queue/{record_id}/tasks")
-        response = holder.conn.getresponse()
-        body = response.read()
-    except (TimeoutError, socket.timeout):
-        holder.conn.close()
-        holder.conn = None
-
-        return STATUS_TIMEOUT, None
-    except (OSError, http.client.HTTPException):
-        holder.conn.close()
-        holder.conn = None
-
-        return STATUS_CONN_ERROR, None
-
-    task_id = json.loads(body)["id"] if response.status == 202 else None
-
-    return response.status, task_id
+def save_error(errors: Counter | None, lock: threading.Lock, exc: BaseException) -> None:
+    if errors is not None:
+        with lock:
+            errors[type(exc).__name__] += 1
 
 
-def run_task_loop(base_url: str, record_ids: list[int], rate: float, count: int, seed: int | None = None) -> list[TaskRecord]:
-    """Creates `count` tasks at `rate` per second for records drawn from `record_ids`; returns records by send time."""
+def send_task_request(
+    holder: _TaskConnectionHolder, host: str, port: int, record_id: int,
+    errors: Counter | None = None, lock: "threading.Lock | None" = None,
+) -> tuple[int, int | None]:
+    """Returns (HTTP status or STATUS_*, created task id).
+
+    The only retry: a reused keep-alive connection that the server had already closed (uvicorn drops idle ones after
+    5 s) fails with no response at all; the server never read that request, so resending cannot create a second task.
+    Timeouts and any other failure are not retried, since the task may already exist.
+    `errors` (optional) counts every failure by exception class, retried ones included.
+    """
+    lock = lock or threading.Lock()
+    for attempt in range(2):
+        reused = holder.conn is not None
+        if holder.conn is None:
+            holder.conn = http.client.HTTPConnection(host, port, timeout=REQUEST_TIMEOUT_SECONDS)
+        try:
+            holder.conn.request("POST", f"/surgery-queue/{record_id}/tasks")
+            response = holder.conn.getresponse()
+            body = response.read()
+        except (TimeoutError, socket.timeout) as exc:
+            save_error(errors, lock, exc)
+            holder.conn.close()
+            holder.conn = None
+
+            return STATUS_TIMEOUT, None
+        # ConnectionAbortedError is how Windows (WinError 10053) reports the same closed keep-alive connection.
+        except (http.client.RemoteDisconnected, ConnectionResetError, ConnectionAbortedError, BrokenPipeError) as exc:
+            save_error(errors, lock, exc)
+            holder.conn.close()
+            holder.conn = None
+            if reused and attempt == 0:
+                continue
+
+            return STATUS_CONN_ERROR, None
+        except (OSError, http.client.HTTPException) as exc:
+            save_error(errors, lock, exc)
+            holder.conn.close()
+            holder.conn = None
+
+            return STATUS_CONN_ERROR, None
+
+        task_id = json.loads(body)["id"] if response.status == 202 else None
+
+        return response.status, task_id
+
+    return STATUS_CONN_ERROR, None
+
+
+def run_task_loop(
+    base_url: str, record_ids: list[int], rate: float, count: int, seed: int | None = None,
+    errors: Counter | None = None,
+) -> list[TaskRecord]:
+    """Creates `count` tasks at `rate` per second for records drawn from `record_ids`; returns records by send time.
+
+    Pass a Counter as `errors` to get the client-side failures by exception class.
+    """
     parsed = urlsplit(base_url)
     host, port = parsed.hostname or "127.0.0.1", parsed.port or 80
     rng = random.Random(seed)
     holder = _TaskConnectionHolder()
+    lock = threading.Lock()
     records: list[TaskRecord] = []
     t0 = time.perf_counter() + TASK_START_DELAY_SECONDS
 
     def send_scheduled(record_id: int, scheduled: float) -> None:
         sent = time.perf_counter() - t0
-        status, task_id = send_task_request(holder, host, port, record_id)
+        status, task_id = send_task_request(holder, host, port, record_id, errors, lock)
         records.append((scheduled, sent, time.perf_counter() - t0, status, record_id, task_id))
 
     with ThreadPoolExecutor(max_workers=TASK_THREADS) as pool:
@@ -87,6 +126,8 @@ def build_task_summary(records: list[TaskRecord], rate: float) -> dict[str, Any]
         "sent": len(records),
         "created": len(created),
         "not_2xx": len(records) - len(created),
+        # 0 = connection error, -1 = timeout, otherwise the HTTP code.
+        "status_counts": {str(code): n for code, n in sorted(Counter(r[3] for r in records).items())},
         "achieved_send_rate": (len(records) - 1) / span if span > 0 else None,
         "task_ids": [r[5] for r in created],
     }

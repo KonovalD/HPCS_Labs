@@ -15,6 +15,7 @@ from app.schemas.task import SliceResult, TaskClaim
 from app.services.tasks.tasks_db_interface import TasksDBInterface
 from app.services.worker.record_fetch_processor import RecordFetchProcessor
 from app.services.worker.slice_processor import SliceProcessor
+from constants import HEARTBEATS_PER_LEASE
 
 T = TypeVar("T")
 
@@ -37,10 +38,11 @@ class WorkerInterface:
         s = self._settings
         worker_logger.info(
             f"Worker started, id={s.WORKER_ID}, web={s.WEB_URL}, lease={s.LEASE_SECONDS}s, "
-            f"poll={s.POLL_INTERVAL_MS}ms, fail_rate={s.FAIL_RATE}"
+            f"poll={s.POLL_INTERVAL_MS}ms, fail_rate={s.FAIL_RATE}, claim={s.CLAIM_MODE}, store={s.STORE_MODE}"
         )
         while True:
             try:
+                await self.requeue_expired_tasks()
                 claim = await self.claim_task()
             except (SQLAlchemyError, OSError) as exc:
                 worker_logger.error(f"Claim failed: {exc!r}")
@@ -54,14 +56,27 @@ class WorkerInterface:
     async def claim_task(self) -> TaskClaim | None:
         async with self._session_factory() as session:
             claim = await self._measure_step(
-                "claim", TasksDBInterface(session).claim_task(self._settings.WORKER_ID, self._settings.LEASE_SECONDS)
+                "claim",
+                TasksDBInterface(session).claim_task(
+                    self._settings.WORKER_ID, self._settings.LEASE_SECONDS, self._settings.CLAIM_MODE
+                ),
             )
         WORKER_CLAIMS.labels(result="task" if claim is not None else "empty").inc()
 
         return claim
 
+    async def requeue_expired_tasks(self) -> None:
+        """Lab 4 step 5: before each claim, return tasks whose lease ran out (their worker vanished or froze)."""
+        async with self._session_factory() as session:
+            expired = await TasksDBInterface(session).requeue_expired_tasks()
+        for task in expired:
+            worker_logger.warning(
+                f"Task {task.id} token={task.token} attempts={task.attempts}: lease expired, now {task.status}"
+            )
+
     async def run_task(self, claim: TaskClaim) -> None:
         WORKER_TASKS_IN_FLIGHT.inc()
+        heartbeat = asyncio.create_task(self.run_heartbeat_loop(claim))
         try:
             durations = {}
             started = time.perf_counter()
@@ -83,6 +98,7 @@ class WorkerInterface:
             worker_logger.error(f"Task {claim.id} token={claim.token} failed: {exc!r}; task status now {status}")
             return
         finally:
+            heartbeat.cancel()
             WORKER_TASKS_IN_FLIGHT.dec()
 
         if not stored:
@@ -98,9 +114,26 @@ class WorkerInterface:
             f"store={durations['store'] * 1000:.1f}ms; {self.build_step_averages_line()}"
         )
 
+    async def run_heartbeat_loop(self, claim: TaskClaim) -> None:
+        """Extends the lease every L / 3 s while the task runs; stops once the token no longer matches."""
+        interval = self._settings.LEASE_SECONDS / HEARTBEATS_PER_LEASE
+        while True:
+            await asyncio.sleep(interval)
+            try:
+                async with self._session_factory() as session:
+                    extended = await TasksDBInterface(session).extend_task_lease(claim, self._settings.LEASE_SECONDS)
+            except (SQLAlchemyError, OSError) as exc:
+                worker_logger.error(f"Task {claim.id} token={claim.token}: heartbeat failed: {exc!r}")
+                continue
+            if not extended:
+                worker_logger.warning(f"Task {claim.id} token={claim.token}: heartbeat updated 0 rows, lease lost")
+                return
+
     async def save_task_outcome(self, claim: TaskClaim, result: SliceResult) -> bool:
         async with self._session_factory() as session:
-            return await TasksDBInterface(session).save_task_outcome(claim, self._settings.WORKER_ID, result)
+            return await TasksDBInterface(session).save_task_outcome(
+                claim, self._settings.WORKER_ID, result, self._settings.STORE_MODE
+            )
 
     async def switch_task_to_retry(self, claim: TaskClaim) -> str | None:
         try:

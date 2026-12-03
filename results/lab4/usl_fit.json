@@ -1,0 +1,79 @@
+{
+  "rows": [
+    {
+      "W": 1,
+      "X": 31.17,
+      "spread": 1.49,
+      "C": 1.0,
+      "p99_claim_ms": 22.84,
+      "db_tx_per_s": 268.3,
+      "db_cpu_cores": 0.066,
+      "worker_cpu_cores_mean": 0.445,
+      "step_mean_ms": {
+        "claim": 3.0,
+        "fetch": 3.53,
+        "process": 14.48,
+        "store": 7.8
+      },
+      "drain_s": 38.65,
+      "queue_size": 1170
+    },
+    {
+      "W": 2,
+      "X": 61.7,
+      "spread": 1.47,
+      "C": 1.98,
+      "p99_claim_ms": 24.89,
+      "db_tx_per_s": 512.5,
+      "db_cpu_cores": 0.123,
+      "worker_cpu_cores_mean": 0.466,
+      "step_mean_ms": {
+        "claim": 3.24,
+        "fetch": 3.33,
+        "process": 15.62,
+        "store": 7.34
+      },
+      "drain_s": 38.56,
+      "queue_size": 2340
+    },
+    {
+      "W": 5,
+      "X": 144.3,
+      "spread": 1.42,
+      "C": 4.63,
+      "p99_claim_ms": 39.56,
+      "db_tx_per_s": 1174.9,
+      "db_cpu_cores": 0.277,
+      "worker_cpu_cores_mean": 0.465,
+      "step_mean_ms": {
+        "claim": 3.65,
+        "fetch": 3.55,
+        "process": 17.22,
+        "store": 7.14
+      },
+      "drain_s": 40.73,
+      "queue_size": 5850
+    }
+  ],
+  "X1_measured": 31.17,
+  "X1_formula_window": {
+    "t_io_ms": 11.33,
+    "t_cpu_ms": 14.48,
+    "X1_formula": 13.19
+  },
+  "X1_formula_stage2": {
+    "t_io_ms": 18.23,
+    "t_cpu_ms": 11.0,
+    "X1_formula": 12.62
+  },
+  "X1_without_poll_with_claim": 34.71,
+  "usl": {
+    "lambda": 31.166666666666668,
+    "sigma": 0.0037868562990117896,
+    "kappa": 0.0032389327365016157,
+    "fallback": null,
+    "n_star": 17.537802264113623,
+    "x_at_n_star": 273.0195308058481,
+    "asymptote": null
+  }
+}

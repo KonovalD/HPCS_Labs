@@ -1,0 +1,60 @@
+{
+  "workers": [
+    "worker-68564f8469-6qp5x",
+    "worker-68564f8469-6zqfg",
+    "worker-68564f8469-fcxkg",
+    "worker-68564f8469-fx86t",
+    "worker-68564f8469-qddqv"
+  ],
+  "tasks": 300,
+  "not_created": 0,
+  "statuses": {
+    "done": 300
+  },
+  "result_rows": 399,
+  "dup_tasks_by_results": 83,
+  "dup_tasks_by_logs": 83,
+  "D_by_results": 0.27666666666666667,
+  "D_by_logs": 0.27666666666666667,
+  "done_log_lines": 399,
+  "claims_task": 399.0,
+  "claims_empty": 3040.0,
+  "worker_done": 399.0,
+  "worker_lost": 0.0,
+  "worker_failed": 0.0,
+  "p99_claim_ms": 17.22,
+  "mean_claim_ms": 1.832,
+  "max_lock_waits_pg_stat_activity": 0,
+  "max_not_granted_pg_locks": 0,
+  "lock_sample_count": 5,
+  "lock_samples": [
+    [
+      0.0,
+      0,
+      0
+    ],
+    [
+      1.0,
+      0,
+      0
+    ],
+    [
+      2.0,
+      0,
+      0
+    ],
+    [
+      3.0,
+      0,
+      0
+    ],
+    [
+      4.02,
+      0,
+      0
+    ]
+  ],
+  "wall_s": 4.6,
+  "poll_ms": 1,
+  "results_pk_present": false
+}
