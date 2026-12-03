@@ -1,0 +1,43 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Ace\PycharmProjects\MasterD\VOS
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 60 items / 57 deselected / 3 selected
+
+tests\test_lab3_stage13_d2.py 
+N=1: ready=1 achieved=349.967/350 errors={'requests': 11500, 'ok': 11500, 'non_2xx': 0, 'timeouts': 0, 'conn_errors': 0} db_log=0 db_conns_max=7.0
+
+N=2: ready=2 achieved=699.733/700 errors={'requests': 22000, 'ok': 22000, 'non_2xx': 0, 'timeouts': 0, 'conn_errors': 0} db_log=0 db_conns_max=12.0
+
+N=3: ready=3 achieved=1006.133/1050 errors={'requests': 32500, 'ok': 32435, 'non_2xx': 65, 'timeouts': 0, 'conn_errors': 0} db_log=85 db_conns_max=15.0
+
+N=4: ready=3 achieved=772.5/1400 errors={'requests': 36397, 'ok': 24291, 'non_2xx': 18709, 'timeouts': 18381, 'conn_errors': 0} db_log=995 db_conns_max=15.0
+
+N=5: ready=3 achieved=568.667/1750 errors={'requests': 33963, 'ok': 18096, 'non_2xx': 32156, 'timeouts': 31890, 'conn_errors': 3248} db_log=1232 db_conns_max=15.0
+.step 1: target=200 achieved=200.0
+step 2: target=400 achieved=400.0
+step 3: target=600 achieved=600.0
+step 4: target=800 achieved=800.1
+step 5: target=1000 achieved=999.4
+step 6: target=1200 achieved=1104.7
+step 7: target=1400 achieved=391.1
+step 8: target=1600 achieved=769.6
+
+before_fix: X=1104.65±79.476 at 1200; ready=3; errors={'requests': 179291, 'ok': 163684, 'non_2xx': 32741, 'timeouts': 32018, 'conn_errors': 23301}; db_log=1898; db_conns_max=15.0
+.step 1: target=200 achieved=200.0
+step 2: target=400 achieved=400.0
+step 3: target=600 achieved=600.0
+step 4: target=800 achieved=800.0
+step 5: target=1000 achieved=1000.0
+step 6: target=1200 achieved=1199.9
+step 7: target=1400 achieved=1404.2
+step 8: target=1600 achieved=1519.9
+step 9: target=1800 achieved=930.6
+step 10: target=2000 achieved=1250.8
+
+after_fix: X=1519.9±94.067 at 1600; ready=5; errors={'requests': 297755, 'ok': 283452, 'non_2xx': 27747, 'timeouts': 27747, 'conn_errors': 23053}; db_log=0; db_conns_max=12.0
+.
+
+================ 3 passed, 57 deselected in 1186.53s (0:19:46) ================

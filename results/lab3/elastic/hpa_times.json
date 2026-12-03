@@ -1,0 +1,11 @@
+{
+  "first_desired_change_s": 13,
+  "max_ready_replicas": 5.0,
+  "max_ready_reached_s": 48,
+  "p99_spike_fixed_ms": 6.069,
+  "p99_recovery_threshold_ms": 7.2828,
+  "p99_recovered_s": 42,
+  "first_ready_decrease_after_spike_s": 43,
+  "desired_max": 5.0,
+  "hpa_wait_s": 76.7
+}

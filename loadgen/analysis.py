@@ -111,3 +111,79 @@ def get_imbalance_factor(rps_by_pod: dict[str, float]) -> float | None:
 
 def get_usl_throughput(lam: float, sigma: float, kappa: float, n: float) -> float:
     return lam * n / (1 + sigma * (n - 1) + kappa * n * (n - 1))
+
+
+# ---------- lab 3, steps 11-12: elasticity ----------
+
+def build_capacity_table(measured: dict[int, float], lam: float, sigma: float, kappa: float, max_replicas: int) -> dict[int, float]:
+    """X(N) for N = 1..R: measured where the series has it, otherwise from the USL curve with the fitted sigma, kappa."""
+    return {n: measured.get(n, get_usl_throughput(lam, sigma, kappa, n)) for n in range(1, max_replicas + 1)}
+
+
+def get_required_replicas(rate: float, capacity: dict[int, float], max_replicas: int) -> int:
+    """d(t) = min{N <= R : X(N) >= z(t)}; R when no such N exists."""
+    return next((n for n in range(1, max_replicas + 1) if capacity[n] >= rate), max_replicas)
+
+
+def get_hold_series(points: list[list[float]], length: int, default: float | None = None) -> list[float | None]:
+    """Per-second values t = 0..length-1 from range points [t, v]: the last point at or before t (first one before it)."""
+    values: list[float | None] = []
+    ordered = sorted(points)
+    i = -1
+    for t in range(length):
+        while i + 1 < len(ordered) and ordered[i + 1][0] <= t:
+            i += 1
+        values.append(ordered[i][1] if i >= 0 else (ordered[0][1] if ordered else default))
+
+    return values
+
+
+def get_elasticity_metrics(required: list[int], supplied: list[float]) -> dict[str, float]:
+    """SPEC RG elasticity metrics over a run of T seconds: theta_U/O (share of time), a_U/O (mean replicas), W."""
+    t_total = len(required)
+    under = [max(d - s, 0) for d, s in zip(required, supplied)]
+    over = [max(s - d, 0) for d, s in zip(required, supplied)]
+
+    return {
+        "T_s": t_total,
+        "theta_U": sum(1 for u in under if u > 0) / t_total,
+        "theta_O": sum(1 for o in over if o > 0) / t_total,
+        "a_U": sum(under) / t_total,
+        "a_O": sum(over) / t_total,
+        "W_replica_s": sum(supplied),
+    }
+
+
+def get_first_change_time(values: list[float | None], start: int, end: int) -> int | None:
+    """Seconds from `start` to the first t in [start, end) where the value differs from its value at `start`."""
+    base = values[start]
+    hit = next((t for t in range(start, min(end, len(values))) if values[t] != base), None)
+
+    return hit - start if hit is not None else None
+
+
+def get_first_reach_time(values: list[float | None], target: float, start: int, end: int) -> int | None:
+    hit = next((t for t in range(start, min(end, len(values))) if values[t] == target), None)
+
+    return hit - start if hit is not None else None
+
+
+def get_first_decrease_time(values: list[float | None], start: int, end: int) -> int | None:
+    hit = next(
+        (t for t in range(max(start, 1), min(end, len(values)))
+         if values[t] is not None and values[t - 1] is not None and values[t] < values[t - 1]),
+        None,
+    )
+
+    return hit - start if hit is not None else None
+
+
+def get_recovery_time(p99_ms: list[float | None], threshold_ms: float, start: int, end: int, hold_s: int) -> int | None:
+    """Seconds from `start` to the first t after which p99 stays below the threshold for `hold_s` seconds in a row."""
+    streak = 0
+    for t in range(start, min(end, len(p99_ms))):
+        streak = streak + 1 if p99_ms[t] is not None and p99_ms[t] < threshold_ms else 0
+        if streak == hold_s:
+            return t - hold_s + 1 - start
+
+    return None

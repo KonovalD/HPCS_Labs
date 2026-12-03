@@ -3,6 +3,8 @@
 import http.client
 import json
 import subprocess
+import time
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -25,13 +27,61 @@ STEP_SECONDS = 30
 TRANSIENT_SECONDS = 10
 
 
-def run_lab3_profile(paths: list[str], generator_limit: float | None, max_steps: int | None = None) -> dict[str, Any]:
+ELASTIC_DIR = LAB3_DIR / "elastic"
+HPA_MANIFEST = Path(__file__).resolve().parent.parent / "k8s" / "hpa" / "web-hpa.yaml"
+# Step 10 profile: 30 s low, 60 s spike, 90 s low; low = 0.3·X(1), spike = min(1.5·X(1), 0.9·X(R)) for variant 11.
+LOW_SHARE = 0.3
+SPIKE_SHARE = 1.5
+SPIKE_CAP_SHARE = 0.9
+SEGMENT_SECONDS = (30, 60, 90)
+CPU_REQUEST_CORES = 0.25
+HPA_HOLD_SECONDS = 60
+HPA_WAIT_TIMEOUT_SECONDS = 600
+
+
+def run_lab3_profile(
+    paths: list[str], generator_limit: float | None, max_steps: int | None = None,
+    segments: list[tuple[int, float]] | None = None,
+) -> dict[str, Any]:
     kwargs = {"max_steps": max_steps} if max_steps else {}
 
     return run_stepped_profile(
         BASE_URL, paths, generator_limit, step_seconds=STEP_SECONDS, transient_seconds=TRANSIENT_SECONDS,
-        connections=CONNECTIONS, requests_per_connection=REQUESTS_PER_CONNECTION, **kwargs,
+        connections=CONNECTIONS, requests_per_connection=REQUESTS_PER_CONNECTION, segments=segments, **kwargs,
     )
+
+
+def get_series_throughputs() -> dict[int, float]:
+    """X(N) measured in step 7 (results/lab3/series_summary.json written by the stage 8-9 analysis)."""
+    summary = json.loads((LAB3_DIR / "series_summary.json").read_text(encoding="utf-8"))
+
+    return {row["N"]: row["X"] for row in summary["rows"]}
+
+
+def build_elastic_segments() -> list[tuple[int, float]]:
+    x = get_series_throughputs()
+    low = LOW_SHARE * x[1]
+    spike = min(SPIKE_SHARE * x[1], SPIKE_CAP_SHARE * x[MAX_REPLICAS])
+    low_s, spike_s, tail_s = SEGMENT_SECONDS
+
+    return [(low_s, round(low)), (spike_s, round(spike)), (tail_s, round(low))]
+
+
+def wait_for_hpa_replicas(replicas: int, hold_s: float = HPA_HOLD_SECONDS) -> float:
+    """Waits until `kubectl get hpa web` reports `replicas` current replicas for `hold_s` s in a row; returns seconds waited."""
+    started = time.perf_counter()
+    held_since: float | None = None
+    while time.perf_counter() - started < HPA_WAIT_TIMEOUT_SECONDS:
+        status = get_kubectl_json("get", "hpa", "web", "-n", NAMESPACE).get("status", {})
+        if status.get("currentReplicas") == replicas and status.get("desiredReplicas") == replicas:
+            held_since = held_since or time.perf_counter()
+            if time.perf_counter() - held_since >= hold_s:
+                return time.perf_counter() - started
+        else:
+            held_since = None
+        time.sleep(2)
+
+    raise TimeoutError(f"HPA did not hold {replicas} replica(s) for {hold_s} s within {HPA_WAIT_TIMEOUT_SECONDS} s")
 
 
 def run_kubectl(*args: str, timeout: float = KUBECTL_TIMEOUT_SECONDS) -> str:

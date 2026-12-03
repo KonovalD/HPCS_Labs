@@ -1,0 +1,25 @@
+# Lab 3, step 11. Kept outside k8s/manifests/ on purpose: deploy.sh applies that directory, and an HPA there would
+# override `kubectl scale` in the fixed-replica runs (steps 7, 10). The step 11 test applies and deletes it.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  minReplicas: 1
+  maxReplicas: 5        # R for variant 11
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 80   # relative to requests.cpu 250m -> 200m per pod
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 30

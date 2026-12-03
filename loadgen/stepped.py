@@ -75,6 +75,16 @@ def build_profile(max_steps: int = MAX_STEPS, step_seconds: int = STEP_SECONDS) 
     return phases
 
 
+def build_segment_profile(segments: list[tuple[int, float]]) -> list[Phase]:
+    """Lab 3 step 10: back-to-back segments (duration s, rate req/s), indexed from 1; no warmup."""
+    phases, start = [], 0
+    for index, (duration, rate) in enumerate(segments, start=1):
+        phases.append(Phase(index, start, start + duration, rate))
+        start += duration
+
+    return phases
+
+
 def build_worker_connections(total: int | None, processes: int) -> list[int | None]:
     """Splits the generator's total connection count across worker processes as evenly as possible."""
     if not total:
@@ -382,12 +392,17 @@ def run_stepped_profile(
     processes: int = PROCESSES_DEFAULT, max_steps: int = MAX_STEPS,
     step_seconds: int = STEP_SECONDS, transient_seconds: int = STEP_TRANSIENT_SECONDS,
     connections: int | None = None, requests_per_connection: int | None = None,
+    segments: list[tuple[int, float]] | None = None,
 ) -> dict[str, Any]:
     """Runs the stepped profile; returns {"summary", "steps", "seconds", "records"}.
 
     `connections` set: lab 3 model, that many connections in total, each replaced after `requests_per_connection`.
+    `segments` set: the profile is these (duration, rate) segments instead of steps; it never stops early and each
+    row in "steps" describes a whole segment.
     """
-    phases = build_profile(max_steps, step_seconds)
+    phases = build_segment_profile(segments) if segments else build_profile(max_steps, step_seconds)
+    if segments:
+        transient_seconds = 0
     ctx = multiprocessing.get_context("spawn")
     stop_event = ctx.Event()
     out_queue = ctx.Queue()
@@ -439,7 +454,7 @@ def run_stepped_profile(
             cpu_samples.append(build_cpu_sample(CONTROLLER_INDEX, t0)[1:])
             last_controller_sample = now
         while (
-            not stop_event.is_set() and next_step < len(phases)
+            not segments and not stop_event.is_set() and next_step < len(phases)
             and now >= phases[next_step].end_s + STEP_EVALUATION_DELAY_SECONDS
         ):
             phase = phases[next_step]
@@ -459,12 +474,14 @@ def run_stepped_profile(
         worker.join()
 
     records.sort(key=lambda r: r[0])
-    complete_steps = [p for p in phases[1:] if p.end_s <= stopped_at_s]
+    complete_steps = [p for p in phases if p.index > 0 and p.end_s <= stopped_at_s]
     seconds = build_seconds(records, phases, stopped_at_s)
     add_generator_usage(seconds, cpu_samples)
     steps = [build_step_row(records, seconds, p, transient_seconds) for p in complete_steps]
     summary = build_summary(steps, stop_reason, generator_limit, processes, start_at, paths)
     summary["profile"] |= {"step_s": step_seconds, "transient_s": transient_seconds}
+    if segments:
+        summary["profile"] = {"segments": [list(s) for s in segments], "timeout_s": REQUEST_TIMEOUT_SECONDS}
     summary["connections"] = {
         "total": connections,
         "requests_per_connection": requests_per_connection,
@@ -618,6 +635,11 @@ def save_run(result: dict[str, Any], out_path: Path, raw_path: Path | None = Non
         raw_path.write_text(json.dumps(result["records"]), encoding="utf-8")
 
 
+def parse_segments(text: str) -> list[tuple[int, float]]:
+    """'30:120,60:600' -> [(30, 120.0), (60, 600.0)]."""
+    return [(int(d), float(r)) for d, r in (item.split(":") for item in text.split(","))]
+
+
 def get_generator_limit(path: Path) -> float:
     return float(json.loads(path.read_text(encoding="utf-8"))["G"])
 
@@ -636,6 +658,7 @@ def run_cli() -> None:
     parser.add_argument("--transient-seconds", type=int, default=STEP_TRANSIENT_SECONDS)
     parser.add_argument("--connections", type=int, default=None, help="lab 3: total persistent connections (8·R)")
     parser.add_argument("--requests-per-connection", type=int, default=None, help="lab 3: replace a connection after this many")
+    parser.add_argument("--segments", default=None, help="lab 3: profile of segments 'seconds:rate,...', e.g. 30:120,60:600")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--raw", type=Path, default=None, help="also save raw records here")
     args = parser.parse_args()
@@ -652,6 +675,7 @@ def run_cli() -> None:
     result = run_stepped_profile(
         args.base_url, paths, generator_limit, args.processes, args.max_steps,
         args.step_seconds, args.transient_seconds, args.connections, args.requests_per_connection,
+        parse_segments(args.segments) if args.segments else None,
     )
     save_run(result, args.out, args.raw)
 

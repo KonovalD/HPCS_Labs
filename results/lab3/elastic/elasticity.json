@@ -1,0 +1,79 @@
+{
+  "capacity": {
+    "1": 400.0,
+    "2": 761.05,
+    "3": 1028.4,
+    "4": 1378.662278551551,
+    "5": 1688.15
+  },
+  "p99_0_ms": 6.382,
+  "violation_threshold_ms": 12.764,
+  "fixed": {
+    "T_s": 180,
+    "theta_U": 0.0,
+    "theta_O": 1.0,
+    "a_U": 0.0,
+    "a_O": 3.6666666666666665,
+    "W_replica_s": 900.0,
+    "violation_s": 0,
+    "non_2xx": 0,
+    "conn_errors": 0,
+    "segments": [
+      {
+        "step": 1,
+        "target_rate": 120,
+        "achieved_mean": 120.0,
+        "p99_ms": 6.382,
+        "non_2xx_share": 0.0
+      },
+      {
+        "step": 2,
+        "target_rate": 600,
+        "achieved_mean": 599.967,
+        "p99_ms": 6.069,
+        "non_2xx_share": 0.0
+      },
+      {
+        "step": 3,
+        "target_rate": 120,
+        "achieved_mean": 120.022,
+        "p99_ms": 6.344,
+        "non_2xx_share": 0.0
+      }
+    ]
+  },
+  "hpa": {
+    "T_s": 180,
+    "theta_U": 0.1,
+    "theta_O": 0.65,
+    "a_U": 0.1,
+    "a_O": 1.5,
+    "W_replica_s": 492.0,
+    "violation_s": 32,
+    "non_2xx": 12,
+    "conn_errors": 0,
+    "segments": [
+      {
+        "step": 1,
+        "target_rate": 120,
+        "achieved_mean": 120.0,
+        "p99_ms": 6.441,
+        "non_2xx_share": 0.0
+      },
+      {
+        "step": 2,
+        "target_rate": 600,
+        "achieved_mean": 599.767,
+        "p99_ms": 4678.304,
+        "non_2xx_share": 0.000333
+      },
+      {
+        "step": 3,
+        "target_rate": 120,
+        "achieved_mean": 120.022,
+        "p99_ms": 6.445,
+        "non_2xx_share": 0.0
+      }
+    ]
+  }
+}

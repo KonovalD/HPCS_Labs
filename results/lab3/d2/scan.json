@@ -1,0 +1,114 @@
+{
+  "max_connections": 15,
+  "pool_size": 5,
+  "first_error_replicas": 3,
+  "rows": [
+    {
+      "replicas": 1,
+      "ready_before": 1,
+      "target_rate": 350,
+      "achieved_mean": 349.967,
+      "p99_ms": 149.086,
+      "non_2xx_share": 0.0,
+      "errors": {
+        "requests": 11500,
+        "ok": 11500,
+        "non_2xx": 0,
+        "timeouts": 0,
+        "conn_errors": 0
+      },
+      "db_log_too_many_clients": 0,
+      "db_log_samples": [],
+      "db_connections_max": 7.0,
+      "ready_replicas_after": 1
+    },
+    {
+      "replicas": 2,
+      "ready_before": 2,
+      "target_rate": 700,
+      "achieved_mean": 699.733,
+      "p99_ms": 74.321,
+      "non_2xx_share": 0.0,
+      "errors": {
+        "requests": 22000,
+        "ok": 22000,
+        "non_2xx": 0,
+        "timeouts": 0,
+        "conn_errors": 0
+      },
+      "db_log_too_many_clients": 0,
+      "db_log_samples": [],
+      "db_connections_max": 12.0,
+      "ready_replicas_after": 2
+    },
+    {
+      "replicas": 3,
+      "ready_before": 3,
+      "target_rate": 1050,
+      "achieved_mean": 1006.133,
+      "p99_ms": 3899.134,
+      "non_2xx_share": 0.002149,
+      "errors": {
+        "requests": 32500,
+        "ok": 32435,
+        "non_2xx": 65,
+        "timeouts": 0,
+        "conn_errors": 0
+      },
+      "db_log_too_many_clients": 85,
+      "db_log_samples": [
+        "2026-12-01 15:56:43.921 UTC [365] FATAL:  sorry, too many clients already",
+        "2026-12-01 15:56:43.980 UTC [366] FATAL:  sorry, too many clients already",
+        "2026-12-01 15:56:43.988 UTC [367] FATAL:  sorry, too many clients already"
+      ],
+      "db_connections_max": 15.0,
+      "ready_replicas_after": 3
+    },
+    {
+      "replicas": 4,
+      "ready_before": 3,
+      "target_rate": 1400,
+      "achieved_mean": 772.5,
+      "p99_ms": 5003.4,
+      "non_2xx_share": 0.359169,
+      "errors": {
+        "requests": 36397,
+        "ok": 24291,
+        "non_2xx": 18709,
+        "timeouts": 18381,
+        "conn_errors": 0
+      },
+      "db_log_too_many_clients": 995,
+      "db_log_samples": [
+        "2026-12-01 15:58:56.131 UTC [754] FATAL:  sorry, too many clients already",
+        "2026-12-01 15:58:56.441 UTC [768] FATAL:  sorry, too many clients already",
+        "2026-12-01 15:58:56.442 UTC [769] FATAL:  sorry, too many clients already"
+      ],
+      "db_connections_max": 15.0,
+      "ready_replicas_after": 3
+    },
+    {
+      "replicas": 5,
+      "ready_before": 3,
+      "target_rate": 1750,
+      "achieved_mean": 568.667,
+      "p99_ms": 5003.438,
+      "non_2xx_share": 0.615645,
+      "errors": {
+        "requests": 33963,
+        "ok": 18096,
+        "non_2xx": 32156,
+        "timeouts": 31890,
+        "conn_errors": 3248
+      },
+      "db_log_too_many_clients": 1232,
+      "db_log_samples": [
+        "2026-12-01 16:01:22.041 UTC [2110] FATAL:  sorry, too many clients already",
+        "2026-12-01 16:01:26.122 UTC [2111] FATAL:  sorry, too many clients already",
+        "2026-12-01 16:01:26.436 UTC [2118] FATAL:  sorry, too many clients already"
+      ],
+      "db_connections_max": 15.0,
+      "ready_replicas_after": 3
+    }
+  ]
+}

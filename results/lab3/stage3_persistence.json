@@ -1,10 +1,10 @@
 {
-  "entry_id": 3,
-  "patient_code": "lab3-18ef2418e216",
-  "pod_uid_before": "5f43b69c-fc5c-46fa-b5ff-68eb4520ca4b",
-  "pod_uid_after": "1765fd9d-f197-46ee-9e34-7462e389a061",
+  "entry_id": 105,
+  "patient_code": "lab3-68e7dd293488",
+  "pod_uid_before": "360496df-1028-486b-a201-da3321377fee",
+  "pod_uid_after": "306c6b78-4f8f-4e7c-b116-b9b63fc1c67c",
   "node_after": "k3d-vos-lab3-server-0",
-  "restart_to_ready_s": 1.1,
+  "restart_to_ready_s": 1.2,
   "pvc_uid_unchanged": true,
   "row_found_after_restart": true
 }

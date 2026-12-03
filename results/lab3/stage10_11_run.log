@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Ace\PycharmProjects\MasterD\VOS
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 54 items / 52 deselected / 2 selected
+
+tests\test_lab3_stage10_11_elastic.py 
+fixed: segments=[(30, 120), (60, 600), (90, 120)]
+  segment 1: target=120 achieved=120.0 p99=6.382 ms non2xx=0.0
+  segment 2: target=600 achieved=599.967 p99=6.069 ms non2xx=0.0
+  segment 3: target=120 achieved=120.022 p99=6.344 ms non2xx=0.0
+  ready replicas: min=5.0 max=5.0
+.
+hpa: segments=[(30, 120), (60, 600), (90, 120)]
+  segment 1: target=120 achieved=120.0 p99=6.441 ms non2xx=0.0
+  segment 2: target=600 achieved=599.767 p99=4678.304 ms non2xx=0.000333
+  segment 3: target=120 achieved=120.022 p99=6.445 ms non2xx=0.0
+  ready replicas: min=1.0 max=5.0
+.
+
+================ 2 passed, 52 deselected in 498.39s (0:08:18) =================

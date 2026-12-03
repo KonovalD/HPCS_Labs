@@ -132,6 +132,36 @@ def get_step_pod_metrics(
     }
 
 
+ELASTIC_STEP_SECONDS = 1
+# Two cAdvisor samples (10-17 s apart) are always inside a 30 s window.
+ELASTIC_CPU_WINDOW = "30s"
+
+
+def get_elastic_run_series(client: PrometheusClient, start_unix: float, end_unix: float) -> dict[str, list[list[float]]]:
+    """Range series at 1 s resolution for an elasticity run (steps 10-12); pods change during the run, so no pod filter.
+
+    Deleted pods contribute ~0 to the CPU sum, so it is not biased by stale cAdvisor series.
+    """
+    queries = {
+        "replicas_ready": f'kube_deployment_status_replicas_ready{{namespace="{NAMESPACE}",deployment="web"}}',
+        "desired_replicas": (
+            f'kube_horizontalpodautoscaler_status_desired_replicas{{namespace="{NAMESPACE}",horizontalpodautoscaler="web"}}'
+        ),
+        "cpu_cores": (
+            f'sum(rate(container_cpu_usage_seconds_total{{namespace="{NAMESPACE}",container="web"}}[{ELASTIC_CPU_WINDOW}]))'
+        ),
+        "server_p99_s": (
+            f"histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{{{REQUEST_SELECTOR}}}[15s])))"
+        ),
+    }
+    series: dict[str, list[list[float]]] = {}
+    for name, query in queries.items():
+        rows = client.get_range(query, start_unix, end_unix, ELASTIC_STEP_SECONDS)
+        series[name] = [[float(ts) - start_unix, float(v)] for ts, v in rows[0]["values"]] if rows else []
+
+    return series
+
+
 def get_run_pod_series(
     client: PrometheusClient, start_unix: float, end_unix: float, pods: list[str], window_s: int,
 ) -> dict[str, Any]:
