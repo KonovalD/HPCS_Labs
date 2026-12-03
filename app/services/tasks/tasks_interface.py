@@ -3,7 +3,7 @@ import random
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.metrics import TASKS_QUEUED, TASKS_RUNNING
-from app.exceptions.base import NotFoundError
+from app.exceptions.base import ConflictError, NotFoundError
 from app.schemas.task import TaskOut, TaskPage
 from app.services.surgery_queue.surgery_queue_interface import SurgeryQueueInterface
 from app.services.tasks.tasks_db_interface import TasksDBInterface
@@ -29,6 +29,14 @@ class TasksInterface:
             raise NotFoundError(f"Задачу з id={task_id} не знайдено")
 
         return task
+
+    async def cancel_task(self, task_id: int) -> TaskOut:
+        """Lab 4 step 10 (Д6): queued -> cancelled now; running -> flag, the worker stops between passes."""
+        if not await self._db.save_cancel_request(task_id):
+            task = await self.get_task(task_id)
+            raise ConflictError(f"Задачу з id={task_id} у статусі {task.status} скасувати не можна")
+
+        return await self.get_task(task_id)
 
     async def get_tasks_page(self, limit: int, offset: int, status: str | None) -> TaskPage:
         return await self._db.get_tasks_page(limit, offset, status)

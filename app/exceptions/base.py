@@ -13,6 +13,11 @@ class NotFoundError(AppException):
     detail = "Запис не знайдено"
 
 
+class ConflictError(AppException):
+    status_code = 409
+    detail = "Конфлікт стану запису"
+
+
 class DBUnavailableError(AppException):
     status_code = 503
     detail = "База даних недоступна"

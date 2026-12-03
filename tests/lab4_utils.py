@@ -1,9 +1,11 @@
 """Shared helpers for the lab 4 tests (task queue + worker pool; cluster built by k8s/deploy.sh)."""
 
 import http.client
+import json
 import math
 import re
 import statistics
+import subprocess
 import threading
 import time
 from collections import Counter
@@ -11,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
 
+import pytest
 from prometheus_client.parser import text_string_to_metric_families
 
 from loadgen.task_generator import build_task_summary, run_task_loop
@@ -34,7 +37,7 @@ SERIES_RATE = 100
 LOCK_SAMPLE_SECONDS = 1.0
 LOG_SINCE_MARGIN_SECONDS = 2
 DONE_LOG_PATTERN = re.compile(r"Task (\d+) done by ")
-EXPERIMENT_ENV = ("CLAIM_MODE", "STORE_MODE", "POLL_INTERVAL_MS")
+EXPERIMENT_ENV = ("CLAIM_MODE", "STORE_MODE", "POLL_INTERVAL_MS", "FAIL_RATE", "PROCESS_PASSES")
 
 # Lab 4 step 3: the primary key on task_results is temporarily replaced by a plain index, so duplicates can land.
 DROP_RESULTS_PK_SQL = (
@@ -64,6 +67,9 @@ LOCK_WAITS_SQL = (
     "(SELECT count(*) FROM pg_locks WHERE NOT granted)"
 )
 TASK_POLL_SECONDS = 0.5
+# Windows-side socket failures of the load generator (the request never reached the app, no task was created).
+MAX_CONN_ERROR_SHARE = 0.005
+FOLLOWER_STOP_SECONDS = 10
 QUEUE_IDLE_TIMEOUT_SECONDS = 300
 
 
@@ -105,7 +111,7 @@ def set_worker_env(**env: str | None) -> None:
 
 
 def reset_worker_env() -> None:
-    """Back to worker-config values: claim with SKIP LOCKED, idempotent store, T_poll of the variant."""
+    """Back to worker-config values: SKIP LOCKED, idempotent store, T_poll of the variant, FAIL_RATE 0, 1 pass."""
     set_worker_env(**dict.fromkeys(EXPERIMENT_ENV))
 
 
@@ -448,3 +454,152 @@ def get_queue_waits_by_order(task_ids: list[int], count: int) -> dict[str, float
     first, last = (float(x) for x in row.split("|"))
 
     return {f"W_q_first_{count}_s": first, f"W_q_last_{count}_s": last}
+
+
+def get_x_r() -> float:
+    """X(R) measured in step 6 (results/lab4/series/w<R>.json); skips the test if step 6 has not run."""
+    path = SERIES_DIR / f"w{MAX_WORKERS}.json"
+    if not path.exists():
+        pytest.skip(f"{path} is missing (pytest -m lab4_stage6)")
+
+    return json.loads(path.read_text(encoding="utf-8"))["X"]
+
+
+def run_tasks(record_ids: list[int], rate: float, seconds: float) -> dict[str, Any]:
+    """Generator run of `seconds` at `rate` tasks/s; summary plus client-side failures by exception class."""
+    errors: Counter = Counter()
+    records = run_task_loop(BASE_URL, record_ids, rate, round(rate * seconds), errors=errors)
+
+    return build_task_summary(records, rate) | {"client_errors": dict(errors)}
+
+
+def check_service_answered(generated: dict[str, Any]) -> None:
+    """No HTTP error from the service; client-side socket failures (status 0, no task created) only a small share."""
+    http_errors = {code: n for code, n in generated["status_counts"].items() if code not in ("202", "0")}
+    conn_errors = generated["status_counts"].get("0", 0)
+
+    assert not http_errors, generated["status_counts"]
+    assert conn_errors <= MAX_CONN_ERROR_SHARE * generated["sent"], generated["status_counts"]
+
+
+def get_db_unix_time() -> float:
+    return float(run_psql("SELECT extract(epoch FROM clock_timestamp())"))
+
+
+def get_run_task_stats(task_ids: list[int]) -> dict[str, Any]:
+    """Lab 4 steps 8-9: statuses, attempts distribution, result counts of one run's tasks."""
+    ids = build_id_filter(task_ids)
+    by_status_attempts = [
+        line.split("|") for line in run_psql(
+            f"SELECT status, attempts, count(*) FROM tasks WHERE {ids} GROUP BY status, attempts ORDER BY 1, 2"
+        ).splitlines()
+    ]
+    statuses: Counter = Counter()
+    attempts: Counter = Counter()
+    for status, n_attempts, count in by_status_attempts:
+        statuses[status] += int(count)
+        attempts[int(n_attempts)] += int(count)
+    multi_results, result_rows = (int(x) for x in run_psql(
+        "SELECT count(*) FILTER (WHERE n > 1) || '|' || coalesce(sum(n), 0) FROM "
+        f"(SELECT count(*) n FROM task_results WHERE {build_id_filter(task_ids, 'task_id')} GROUP BY task_id) r"
+    ).split("|"))
+
+    return {
+        "tasks": len(task_ids),
+        "statuses": dict(statuses),
+        "attempts_distribution": {str(k): v for k, v in sorted(attempts.items())},
+        "status_attempts": {f"{s}/{a}": int(c) for s, a, c in by_status_attempts},
+        "tasks_with_attempts_gt_1": sum(v for k, v in attempts.items() if k > 1),
+        "tasks_failed": statuses.get("failed", 0),
+        "tasks_with_more_than_one_result": multi_results,
+        "result_rows": result_rows,
+    }
+
+
+class PodExitWatcher:
+    """Lab 4 step 8: `kubectl get pods -w` on the worker pods, keeping every container termination it sees.
+
+    A pod deleted by a rollout is gone soon after its container exits; the watch stream still carries that update.
+    """
+
+    def __init__(self) -> None:
+        self.exits: dict[tuple[str, str], dict[str, Any]] = {}
+        self._since = datetime.now(timezone.utc) - timedelta(seconds=LOG_SINCE_MARGIN_SECONDS)
+        self._proc: subprocess.Popen | None = None
+        self._thread = threading.Thread(target=self._read_events, daemon=True)
+
+    def start(self) -> None:
+        self._proc = subprocess.Popen(
+            ["kubectl", "get", "pods", "-n", NAMESPACE, "-l", "app=worker", "-w", "-o", "json"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace",
+        )
+        self._thread.start()
+
+    def stop(self) -> list[dict[str, Any]]:
+        if self._proc is not None:
+            self._proc.terminate()
+        self._thread.join(FOLLOWER_STOP_SECONDS)
+
+        return sorted(self.exits.values(), key=lambda e: (e["finished_at"], e["pod"]))
+
+    def _read_events(self) -> None:
+        buffer: list[str] = []
+        for line in self._proc.stdout:
+            buffer.append(line)
+            # kubectl pretty-prints one object per event; its closing brace is the only one in column 0.
+            if line.rstrip("\r\n") == "}":
+                self._save_exits(json.loads("".join(buffer)))
+                buffer = []
+
+    def _save_exits(self, pod: dict[str, Any]) -> None:
+        name = pod["metadata"]["name"]
+        for status in pod.get("status", {}).get("containerStatuses", []):
+            for state_key in ("state", "lastState"):
+                terminated = status.get(state_key, {}).get("terminated")
+                if not terminated or not terminated.get("finishedAt"):
+                    continue
+                finished = datetime.fromisoformat(terminated["finishedAt"].replace("Z", "+00:00"))
+                if finished < self._since:
+                    continue
+                key = (name, terminated.get("containerID") or terminated["finishedAt"])
+                self.exits[key] = {
+                    "pod": name, "exit_code": terminated.get("exitCode"), "reason": terminated.get("reason"),
+                    "finished_at": terminated["finishedAt"], "restart_count": status.get("restartCount"),
+                }
+
+
+class LogFollower:
+    """`kubectl logs -f --tail=0` for each pod: keeps a stopping pod's last lines, which vanish with the pod."""
+
+    def __init__(self, pods: list[str]) -> None:
+        self.lines: dict[str, list[str]] = {pod: [] for pod in pods}
+        self._procs: list[subprocess.Popen] = []
+        self._threads: list[threading.Thread] = []
+
+    def start(self) -> None:
+        for pod in self.lines:
+            proc = subprocess.Popen(
+                ["kubectl", "logs", "-f", "--tail=0", "-n", NAMESPACE, pod, "-c", "worker"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+            )
+            thread = threading.Thread(target=self._read_lines, args=(pod, proc), daemon=True)
+            thread.start()
+            self._procs.append(proc)
+            self._threads.append(thread)
+
+    def stop(self) -> dict[str, list[str]]:
+        """Waits for the streams to end on their own (the container exited); stops the ones still open."""
+        deadline = time.monotonic() + FOLLOWER_STOP_SECONDS
+        for proc in self._procs:
+            try:
+                proc.wait(max(0.1, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                proc.terminate()
+        for thread in self._threads:
+            thread.join(FOLLOWER_STOP_SECONDS)
+
+        return self.lines
+
+    def _read_lines(self, pod: str, proc: subprocess.Popen) -> None:
+        for line in proc.stdout:
+            self.lines[pod].append(line.rstrip())

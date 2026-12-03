@@ -1,0 +1,109 @@
+{
+  "X_R": 144.3,
+  "target_rate": 101.01,
+  "sent": 9091,
+  "status_counts": {
+    "202": 9091
+  },
+  "client_errors": {
+    "ConnectionAbortedError": 69
+  },
+  "rollout_s": 2.5,
+  "old_pods": [
+    "worker-65b9b58fcd-cwhg9",
+    "worker-65b9b58fcd-hpnzn",
+    "worker-65b9b58fcd-hqhw4",
+    "worker-65b9b58fcd-lzxfr",
+    "worker-65b9b58fcd-xfkpr"
+  ],
+  "old_pod_exits": [
+    {
+      "pod": "worker-65b9b58fcd-hpnzn",
+      "exit_code": 0,
+      "reason": "Completed",
+      "finished_at": "2026-12-03T14:26:27Z",
+      "restart_count": 0
+    },
+    {
+      "pod": "worker-65b9b58fcd-cwhg9",
+      "exit_code": 0,
+      "reason": "Completed",
+      "finished_at": "2026-12-03T14:26:28Z",
+      "restart_count": 0
+    },
+    {
+      "pod": "worker-65b9b58fcd-hqhw4",
+      "exit_code": 0,
+      "reason": "Completed",
+      "finished_at": "2026-12-03T14:26:28Z",
+      "restart_count": 0
+    },
+    {
+      "pod": "worker-65b9b58fcd-xfkpr",
+      "exit_code": 0,
+      "reason": "Completed",
+      "finished_at": "2026-12-03T14:26:28Z",
+      "restart_count": 0
+    },
+    {
+      "pod": "worker-65b9b58fcd-lzxfr",
+      "exit_code": 0,
+      "reason": "Completed",
+      "finished_at": "2026-12-03T14:26:29Z",
+      "restart_count": 0
+    }
+  ],
+  "exit_codes": [
+    0
+  ],
+  "returned_to_queue_on_stop": 0,
+  "finished_after_sigterm": 5,
+  "shutdown_log_lines": {
+    "worker-65b9b58fcd-cwhg9": [
+      "2026-12-03 14:26:27.977 | INFO | worker | SIGTERM received: no new claims, the task in flight gets up to 25s",
+      "2026-12-03 14:26:27.988 | INFO | worker | Task 130288 token=1: finished after SIGTERM",
+      "2026-12-03 14:26:27.988 | INFO | worker | Worker worker-65b9b58fcd-cwhg9 stopped after SIGTERM: 1 task(s) finished after the signal, 0 returned to the queue; exiting with code 0"
+    ],
+    "worker-65b9b58fcd-hpnzn": [
+      "2026-12-03 14:26:27.292 | INFO | worker | SIGTERM received: no new claims, the task in flight gets up to 25s",
+      "2026-12-03 14:26:27.325 | INFO | worker | Task 130225 token=1: finished after SIGTERM",
+      "2026-12-03 14:26:27.325 | INFO | worker | Worker worker-65b9b58fcd-hpnzn stopped after SIGTERM: 1 task(s) finished after the signal, 0 returned to the queue; exiting with code 0"
+    ],
+    "worker-65b9b58fcd-hqhw4": [
+      "2026-12-03 14:26:27.997 | INFO | worker | SIGTERM received: no new claims, the task in flight gets up to 25s",
+      "2026-12-03 14:26:28.027 | INFO | worker | Task 130291 token=1: finished after SIGTERM",
+      "2026-12-03 14:26:28.027 | INFO | worker | Worker worker-65b9b58fcd-hqhw4 stopped after SIGTERM: 1 task(s) finished after the signal, 0 returned to the queue; exiting with code 0"
+    ],
+    "worker-65b9b58fcd-lzxfr": [
+      "2026-12-03 14:26:28.980 | INFO | worker | SIGTERM received: no new claims, the task in flight gets up to 25s",
+      "2026-12-03 14:26:28.986 | INFO | worker | Task 130337 token=1: finished after SIGTERM",
+      "2026-12-03 14:26:28.986 | INFO | worker | Worker worker-65b9b58fcd-lzxfr stopped after SIGTERM: 1 task(s) finished after the signal, 0 returned to the queue; exiting with code 0"
+    ],
+    "worker-65b9b58fcd-xfkpr": [
+      "2026-12-03 14:26:28.492 | INFO | worker | SIGTERM received: no new claims, the task in flight gets up to 25s",
+      "2026-12-03 14:26:28.508 | INFO | worker | Task 130313 token=1: finished after SIGTERM",
+      "2026-12-03 14:26:28.508 | INFO | worker | Worker worker-65b9b58fcd-xfkpr stopped after SIGTERM: 1 task(s) finished after the signal, 0 returned to the queue; exiting with code 0"
+    ]
+  },
+  "new_pods": [
+    "worker-7dfd5b7f8f-2wxdn",
+    "worker-7dfd5b7f8f-ng2qd",
+    "worker-7dfd5b7f8f-w8sgc",
+    "worker-7dfd5b7f8f-zb2bd",
+    "worker-7dfd5b7f8f-zg9m9"
+  ],
+  "tasks": 9091,
+  "statuses": {
+    "done": 9091
+  },
+  "attempts_distribution": {
+    "1": 9091
+  },
+  "status_attempts": {
+    "done/1": 9091
+  },
+  "tasks_with_attempts_gt_1": 0,
+  "tasks_failed": 0,
+  "tasks_with_more_than_one_result": 0,
+  "result_rows": 9091
+}

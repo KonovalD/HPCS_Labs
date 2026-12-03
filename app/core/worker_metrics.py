@@ -6,7 +6,8 @@ from constants import TASK_DURATION_BUCKETS_SECONDS
 
 WORKER_TASKS = Counter(
     "worker_tasks",
-    "Tasks finished by the worker, by outcome: done, failed (error, returned to the queue), lost (stale token).",
+    "Tasks finished by the worker, by outcome: done, failed (error, returned to the queue), lost (stale token), "
+    "cancelled (cancellation requested), returned (shutdown deadline hit, returned to the queue).",
     ["result"],
 )
 WORKER_CLAIMS = Counter(
@@ -26,7 +27,7 @@ WORKER_TASKS_IN_FLIGHT = Gauge(
 )
 
 # Pre-create the label sets so every series exists (at 0) from the first scrape.
-for _result in ("done", "failed", "lost"):
+for _result in ("done", "failed", "lost", "cancelled", "returned"):
     WORKER_TASKS.labels(result=_result)
 for _result in ("task", "empty"):
     WORKER_CLAIMS.labels(result=_result)

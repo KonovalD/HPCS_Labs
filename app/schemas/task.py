@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-TaskStatus = Literal["queued", "running", "done", "failed"]
+TaskStatus = Literal["queued", "running", "done", "failed", "cancelled"]
 # Lab 4 steps 3-4: how the worker claims a task and stores its result.
 ClaimMode = Literal["naive", "for_update", "skip_locked"]
 StoreMode = Literal["naive", "idempotent"]
@@ -43,6 +43,7 @@ class TaskOut(BaseModel):
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
+    cancel_requested_at: datetime | None
     result: TaskResultOut | None = None
 
 

@@ -5,19 +5,18 @@ X(R) comes from results/lab4/series/w5.json (step 6). Window bounds come from th
 
 import json
 import time
-from collections import Counter
 from collections.abc import Iterator
 from typing import Any
 
 import pytest
 
 from loadgen.prometheus_api import PrometheusClient
-from loadgen.task_generator import build_task_summary, run_task_loop
-from tests.conftest import BASE_URL, PROMETHEUS_URL, get_seeded_ids, save_json
+from tests.conftest import PROMETHEUS_URL, get_seeded_ids, save_json
 from tests.lab3_utils import scale_web_deployment
 from tests.lab4_utils import (
-    MAX_WORKERS, SCRAPE_SETTLE_SECONDS, SERIES_DIR, WEB_REPLICAS, get_created_edges, get_queue_counts,
-    get_queue_waits_by_order, get_queue_window_stats, reset_worker_env, scale_worker_deployment, wait_for_idle_queue,
+    MAX_WORKERS, SCRAPE_SETTLE_SECONDS, WEB_REPLICAS, check_service_answered, get_created_edges, get_queue_counts,
+    get_queue_waits_by_order, get_queue_window_stats, get_x_r, reset_worker_env, run_tasks, scale_worker_deployment,
+    wait_for_idle_queue,
 )
 
 pytestmark = pytest.mark.lab4_stage7
@@ -32,16 +31,11 @@ GAUGE_STEP_SECONDS = 5
 DRAIN_TIMEOUT_SECONDS = 900
 # Every web pod reads the same DB count at its own moment; max() over pods biases the mean upward, avg() does not.
 QUEUED_GAUGE = 'avg(tasks_queued{job="web"})'
-# Windows-side socket failures of the load generator (the request never reached the app, no task was created).
-MAX_CONN_ERROR_SHARE = 0.005
 
 
 @pytest.fixture(scope="module")
 def r_workers() -> Iterator[tuple[list[int], float]]:
-    path = SERIES_DIR / f"w{MAX_WORKERS}.json"
-    if not path.exists():
-        pytest.skip(f"{path} is missing (pytest -m lab4_stage6)")
-    x_r = json.loads(path.read_text(encoding="utf-8"))["X"]
+    x_r = get_x_r()
     record_ids = get_seeded_ids()
     scale_web_deployment(WEB_REPLICAS)
     scale_worker_deployment(MAX_WORKERS)
@@ -49,22 +43,6 @@ def r_workers() -> Iterator[tuple[list[int], float]]:
     wait_for_idle_queue()
     yield record_ids, x_r
     scale_worker_deployment(1)
-
-
-def run_tasks(record_ids: list[int], rate: float, seconds: int) -> dict[str, Any]:
-    errors: Counter = Counter()
-    records = run_task_loop(BASE_URL, record_ids, rate, round(rate * seconds), errors=errors)
-
-    return build_task_summary(records, rate) | {"client_errors": dict(errors)}
-
-
-def check_service_answered(generated: dict[str, Any]) -> None:
-    """No HTTP error from the service; client-side socket failures (status 0, no task created) only a small share."""
-    http_errors = {code: n for code, n in generated["status_counts"].items() if code not in ("202", "0")}
-    conn_errors = generated["status_counts"].get("0", 0)
-
-    assert not http_errors, generated["status_counts"]
-    assert conn_errors <= MAX_CONN_ERROR_SHARE * generated["sent"], generated["status_counts"]
 
 
 def get_gauge_mean(client: PrometheusClient, start_unix: float, end_unix: float) -> dict[str, Any]:

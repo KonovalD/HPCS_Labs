@@ -1,0 +1,327 @@
+{
+  "passes_per_task": 300,
+  "running_cancelled": 20,
+  "running_statuses": {
+    "done": 0,
+    "failed": 0,
+    "cancelled": 20
+  },
+  "running_result_rows": 0,
+  "cancel_latency_ms_p50": 40.9,
+  "cancel_latency_ms_p99": 131.6,
+  "cancel_latency_ms_max": 139.3,
+  "cancel_latencies_ms": [
+    46.3,
+    40.8,
+    39.7,
+    57.2,
+    14.9,
+    37.1,
+    68.9,
+    11.7,
+    98.7,
+    47.7,
+    20.1,
+    139.3,
+    68.8,
+    33.0,
+    70.2,
+    7.2,
+    36.8,
+    28.4,
+    46.7,
+    40.9
+  ],
+  "queued_cancelled": 20,
+  "queued_statuses": {
+    "done": 0,
+    "failed": 0,
+    "cancelled": 20
+  },
+  "queued_max_attempts": 0,
+  "queued_result_rows": 0,
+  "repeat_cancel_http": 409,
+  "missing_task_cancel_http": 404,
+  "rows": [
+    {
+      "id": 127196,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.046339,
+      "results": 0
+    },
+    {
+      "id": 127197,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.040802,
+      "results": 0
+    },
+    {
+      "id": 127198,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.039657,
+      "results": 0
+    },
+    {
+      "id": 127199,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.05721,
+      "results": 0
+    },
+    {
+      "id": 127200,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.014939,
+      "results": 0
+    },
+    {
+      "id": 127201,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127202,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127203,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127204,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127205,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127206,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.037114,
+      "results": 0
+    },
+    {
+      "id": 127207,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.068901,
+      "results": 0
+    },
+    {
+      "id": 127208,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.011689,
+      "results": 0
+    },
+    {
+      "id": 127209,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.09865,
+      "results": 0
+    },
+    {
+      "id": 127210,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.047739,
+      "results": 0
+    },
+    {
+      "id": 127211,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127212,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127213,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127214,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127215,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127216,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.020138,
+      "results": 0
+    },
+    {
+      "id": 127217,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.139335,
+      "results": 0
+    },
+    {
+      "id": 127218,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.068842,
+      "results": 0
+    },
+    {
+      "id": 127219,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.032973,
+      "results": 0
+    },
+    {
+      "id": 127220,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.070224,
+      "results": 0
+    },
+    {
+      "id": 127221,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127222,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127223,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127224,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127225,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127226,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.007168,
+      "results": 0
+    },
+    {
+      "id": 127227,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.036803,
+      "results": 0
+    },
+    {
+      "id": 127228,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.028437,
+      "results": 0
+    },
+    {
+      "id": 127229,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.046693,
+      "results": 0
+    },
+    {
+      "id": 127230,
+      "status": "cancelled",
+      "attempts": 1,
+      "latency_s": 0.040909,
+      "results": 0
+    },
+    {
+      "id": 127231,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127232,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127233,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127234,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    },
+    {
+      "id": 127235,
+      "status": "cancelled",
+      "attempts": 0,
+      "latency_s": 0.0,
+      "results": 0
+    }
+  ]
+}

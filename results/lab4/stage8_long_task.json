@@ -1,0 +1,41 @@
+{
+  "task_id": 136328,
+  "passes": 4000,
+  "before_restart": {
+    "status": "running",
+    "attempts": "1",
+    "token": "1",
+    "worker_id": "worker-75ddb57cbf-z4qlc"
+  },
+  "after": {
+    "status": "done",
+    "attempts": "2",
+    "token": "2",
+    "worker_id": "worker-7ccb66549c-52wf9"
+  },
+  "result_rows": 1,
+  "old_pods": [
+    "worker-75ddb57cbf-z4qlc"
+  ],
+  "old_pod_exits": [
+    {
+      "pod": "worker-75ddb57cbf-z4qlc",
+      "exit_code": 0,
+      "reason": "Completed",
+      "finished_at": "2026-12-03T14:27:59Z",
+      "restart_count": 0
+    }
+  ],
+  "exit_codes": [
+    0
+  ],
+  "returned_to_queue_on_stop": 1,
+  "finished_after_sigterm": 0,
+  "shutdown_log_lines": {
+    "worker-75ddb57cbf-z4qlc": [
+      "2026-12-03 14:27:34.606 | INFO | worker | SIGTERM received: no new claims, the task in flight gets up to 25s",
+      "2026-12-03 14:27:59.670 | WARNING | worker | Task 136328 token=1: unfinished 25s after SIGTERM, returned to the queue; task status now queued",
+      "2026-12-03 14:27:59.670 | INFO | worker | Worker worker-75ddb57cbf-z4qlc stopped after SIGTERM: 0 task(s) finished after the signal, 1 returned to the queue; exiting with code 0"
+    ]
+  }
+}

@@ -37,3 +37,8 @@ async def get_tasks(
 @router.get("/tasks/{task_id}")
 async def get_task(service: TasksServiceDep, task_id: TaskId) -> TaskOut:
     return await service.get_task(task_id)
+
+
+@router.delete("/tasks/{task_id}")
+async def cancel_task(service: TasksServiceDep, task_id: TaskId) -> TaskOut:
+    return await service.cancel_task(task_id)

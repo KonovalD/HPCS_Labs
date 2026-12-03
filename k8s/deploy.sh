@@ -41,6 +41,7 @@ kubectl create secret generic db-credentials -n "$NS" \
 # Single source of the schema: the same SQL file Compose mounts into docker-entrypoint-initdb.d.
 kubectl create configmap db-schema -n "$NS" \
   --from-file=db/init/001_schema.sql --from-file=db/init/002_tasks.sql \
+  --from-file=db/init/003_task_cancel.sql \
   --dry-run=client -o yaml | kubectl apply -f -
 
 # A Job's pod template is immutable and a completed Job never reruns, so recreate it on every deploy.

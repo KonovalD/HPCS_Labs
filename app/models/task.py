@@ -27,6 +27,8 @@ class Task(BaseDB):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # db/init/003_task_cancel.sql (lab 4 step 10).
+    cancel_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     result: Mapped["TaskResult | None"] = relationship(uselist=False, lazy="raise")
 

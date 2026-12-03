@@ -42,6 +42,8 @@ class WorkerSettings(BaseSettings):
     FAIL_RATE: float = Field(default=0, ge=0, le=1)
     WORKER_ID: str = Field(default_factory=socket.gethostname)
     METRICS_PORT: int = 9100
+    # Lab 4 step 10: the processing step runs k passes over the slice and checks for cancellation after each one.
+    PROCESS_PASSES: int = Field(default=1, ge=1)
     # Lab 4 steps 3-4 switch these per experiment; the defaults are the correct (final) behaviour.
     CLAIM_MODE: ClaimMode = "skip_locked"
     STORE_MODE: StoreMode = "idempotent"

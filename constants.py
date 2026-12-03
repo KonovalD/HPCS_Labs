@@ -24,6 +24,8 @@ TASK_DURATION_BUCKETS_SECONDS: Final[tuple[float, ...]] = (
 )
 WORKER_HTTP_TIMEOUT_SECONDS: Final[int] = 5
 HEARTBEATS_PER_LEASE: Final[int] = 3  # heartbeat every L / 3 seconds
+# Lab 4 step 8: time a stopping worker gives its task; below terminationGracePeriodSeconds (30) to leave room for exit.
+WORKER_SHUTDOWN_SECONDS: Final[int] = 25
 
 # Lab 4: synthetic slice and its processing (q_lo / q_hi of variant 11).
 SLICE_SIZE: Final[int] = 256

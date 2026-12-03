@@ -10,3 +10,4 @@ data:
   LEASE_SECONDS: "5"       # variant 11: L = 5 s
   POLL_INTERVAL_MS: "100"  # variant 11: T_poll = 100 ms
   FAIL_RATE: "0"           # 0 in steps 2-8, 0.15 in step 9
+  PROCESS_PASSES: "1"      # k passes of the processing step; step 10 raises it so tasks stay running long enough

@@ -27,7 +27,7 @@ spec:
       containers:
         - name: migrate
           image: postgres:16-alpine
-          command: ["sh", "-c", "psql -h db -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -v ON_ERROR_STOP=1 -f /schema/001_schema.sql -f /schema/002_tasks.sql"]
+          command: ["sh", "-c", "psql -h db -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -v ON_ERROR_STOP=1 -f /schema/001_schema.sql -f /schema/002_tasks.sql -f /schema/003_task_cancel.sql"]
           env:
             - name: POSTGRES_USER
               valueFrom:

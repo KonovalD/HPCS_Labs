@@ -95,3 +95,21 @@ class TasksDBInterface(DBInterfaceBase):
         rows = await self._processor.requeue_expired_tasks()
 
         return [ExpiredTask.model_validate(dict(row)) for row in rows]
+
+    @DBInterfaceBase.nested_db_request
+    async def switch_task_to_queued(self, claim: TaskClaim) -> str | None:
+        """Lab 4 step 8: returns an unfinished task on shutdown (cancelled if that was requested); None if stale."""
+        return await self._processor.switch_task_to_queued(claim.id, claim.token)
+
+    @DBInterfaceBase.nested_db_request
+    async def save_cancel_request(self, task_id: int) -> bool:
+        """Lab 4 step 10: False if the task does not exist or is already done, failed or cancelled."""
+        return await self._processor.save_cancel_request(task_id)
+
+    async def check_is_cancel_requested(self, claim: TaskClaim) -> bool:
+        return await self._processor.check_is_cancel_requested(claim.id, claim.token)
+
+    @DBInterfaceBase.nested_db_request
+    async def switch_task_to_cancelled(self, claim: TaskClaim) -> bool:
+        """The worker stops a task whose cancellation was requested; False if the token is stale."""
+        return await self._processor.switch_task_to_cancelled(claim.id, claim.token)

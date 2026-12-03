@@ -55,9 +55,10 @@ EXTEND_LEASE_SQL = text(
 )
 REQUEUE_EXPIRED_SQL = text(
     """
-    UPDATE tasks SET status = CASE WHEN attempts >= max_attempts THEN 'failed' ELSE 'queued' END,
+    UPDATE tasks SET status = CASE WHEN cancel_requested_at IS NOT NULL THEN 'cancelled'
+                                   WHEN attempts >= max_attempts THEN 'failed' ELSE 'queued' END,
            worker_id = NULL, lease_until = NULL,
-           finished_at = CASE WHEN attempts >= max_attempts THEN now() END
+           finished_at = CASE WHEN cancel_requested_at IS NOT NULL OR attempts >= max_attempts THEN now() END
     WHERE status = 'running' AND lease_until < now()
     RETURNING id, status, token, attempts
     """
@@ -71,11 +72,44 @@ FINISH_TASK_SQL = text(
 )
 RETRY_TASK_SQL = text(
     """
-    UPDATE tasks SET status = CASE WHEN attempts >= max_attempts THEN 'failed' ELSE 'queued' END,
+    UPDATE tasks SET status = CASE WHEN cancel_requested_at IS NOT NULL THEN 'cancelled'
+                                   WHEN attempts >= max_attempts THEN 'failed' ELSE 'queued' END,
            worker_id = NULL, lease_until = NULL,
-           finished_at = CASE WHEN attempts >= max_attempts THEN now() END
+           finished_at = CASE WHEN cancel_requested_at IS NOT NULL OR attempts >= max_attempts THEN now() END
     WHERE id = :task_id AND token = :token AND status = 'running'
     RETURNING status
+    """
+)
+
+# Lab 4 step 8: graceful shutdown ran out of time; the task goes back to the queue without counting as a failure.
+RETURN_TASK_SQL = text(
+    """
+    UPDATE tasks SET status = CASE WHEN cancel_requested_at IS NOT NULL THEN 'cancelled' ELSE 'queued' END,
+           worker_id = NULL, lease_until = NULL,
+           finished_at = CASE WHEN cancel_requested_at IS NOT NULL THEN now() END
+    WHERE id = :task_id AND token = :token AND status = 'running'
+    RETURNING status
+    """
+)
+# Lab 4 step 10 (Д6): a queued task is cancelled at once; a running one only gets the flag its worker checks.
+# SET reads the old status, so the CASEs see 'queued' / 'running' as they were before this UPDATE.
+CANCEL_TASK_SQL = text(
+    """
+    UPDATE tasks SET cancel_requested_at = coalesce(cancel_requested_at, now()),
+           status = CASE WHEN status = 'queued' THEN 'cancelled' ELSE status END,
+           finished_at = CASE WHEN status = 'queued' THEN now() ELSE finished_at END
+    WHERE id = :task_id AND status IN ('queued', 'running')
+    RETURNING id
+    """
+)
+CHECK_CANCEL_REQUESTED_SQL = text(
+    "SELECT cancel_requested_at IS NOT NULL FROM tasks WHERE id = :task_id AND token = :token"
+)
+FINISH_CANCELLED_TASK_SQL = text(
+    """
+    UPDATE tasks SET status = 'cancelled', finished_at = now(), lease_until = NULL
+    WHERE id = :task_id AND token = :token AND status = 'running'
+    RETURNING id
     """
 )
 
@@ -167,3 +201,21 @@ class TasksDBProcessor(DBProcessorBase):
         result = await self._async_session.execute(RETRY_TASK_SQL, {"task_id": task_id, "token": token})
 
         return result.scalar_one_or_none()
+
+    async def switch_task_to_queued(self, task_id: int, token: int) -> str | None:
+        result = await self._async_session.execute(RETURN_TASK_SQL, {"task_id": task_id, "token": token})
+
+        return result.scalar_one_or_none()
+
+    async def save_cancel_request(self, task_id: int) -> bool:
+        result = await self._async_session.execute(CANCEL_TASK_SQL, {"task_id": task_id})
+
+        return result.scalar_one_or_none() is not None
+
+    async def check_is_cancel_requested(self, task_id: int, token: int) -> bool:
+        return bool(await self._async_session.scalar(CHECK_CANCEL_REQUESTED_SQL, {"task_id": task_id, "token": token}))
+
+    async def switch_task_to_cancelled(self, task_id: int, token: int) -> bool:
+        result = await self._async_session.execute(FINISH_CANCELLED_TASK_SQL, {"task_id": task_id, "token": token})
+
+        return result.scalar_one_or_none() is not None
